@@ -4,7 +4,7 @@ pack: orc-pack@2.5.1
 description: Keeps a GitHub board true. Turns a rough idea, a bug, or a change of plan into sized issues (one, several, or an epic) that a fresh agent could build with zero prior context, or updates the issues that already cover it, after reading the whole board and the code and asking about anything that would change what gets built. Use whenever the user says "/issues", "/newissue", "file an issue", "make this an issue", "open a GitHub issue", "write this up as an issue", "track this", "update that issue", "rewrite that issue", "split this issue", or okays filing an issue you surfaced. Do NOT invoke for an issue the user has not asked for or approved; surface the idea and ask first.
 argument-hint: "<idea, bug, or change of plan> | #<n> <what to change> | (empty: what this conversation just covered)"
 model: claude-opus-5-5
-effort: xhigh
+effort: high
 ---
 
 # Issues
@@ -45,7 +45,7 @@ Stops 3 and 4 go in the same round as the questions; when the breakdown depends 
 
 What the caller says the owner has already approved or answered (a plan, a breakdown, the rewrite of a named issue, a set of answers) isn't a stop: act on it.
 
-**Model.** This skill is written for Opus 5.5 at high effort or above, and typing `/issues` sets that for the turn. When it starts another way, or a run continues in a later turn, and you are Sonnet or Haiku, don't write issues on that model: tell the user in one line to type `/issues` with their request, so the run moves to Opus 5.5, and stop. In an unattended run, hand the request instead to one subagent with `model: "opus"` and `effort: "xhigh"`, giving it this file's path, the facts from this conversation it needs, and word that the run is unattended. Relay its report.
+**Model.** This skill is written for Opus 5.5 at high effort or above, and typing `/issues` sets that for the turn. When it starts another way, or a run continues in a later turn, and you are Sonnet or Haiku, don't write issues on that model: tell the user in one line to type `/issues` with their request, so the run moves to Opus 5.5, and stop. In an unattended run, hand the request instead to one subagent with `model: "opus"` and `effort: "high"`, giving it this file's path, the facts from this conversation it needs, and word that the run is unattended. Relay its report.
 
 ## Input
 

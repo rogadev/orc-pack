@@ -75,11 +75,34 @@ Sources:
 
 - [Anthropic: Which Claude model should you build with?](https://claude.dev/blog/which-claude-model-should-you-build-with/)
 
+## What Anthropic's December 2026 effort guidance changes
+
+Researched on 2026-12-01, from Claude Code's model-config and subagents docs and the per-model tuning and cost guides in Claude Code's `claude-api` skill. The guidance:
+
+- Claude Code defaults Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 to `medium`.
+- `medium` is for "day-to-day engineering work with a clear scope". `high` is for "work where verification matters or edge cases are likely". `max` "may show diminishing returns and is prone to overthinking".
+- The API guide reserves `xhigh` and `max` for a measured gain, and says Opus 5.5 thinks more per turn than Opus 5 at a given level, especially at `xhigh` and `max`.
+- Lower effort comes before a model change: on coding, Opus 5.5 at `medium` beat Opus 5 at `high` with about half the tokens. Anthropic also reports Opus 5.5 catching more bugs with fewer false alarms in code review.
+
+It changes two things and confirms the rest:
+
+- **`verifier` moves from `medium` to `high`.** It is the last filter before a fix, which is the work `high` describes, and it runs once per review round.
+- **`/issues` moves from `xhigh` to `high`,** and so do the `/issues` subagents that `/triage` and an unattended `/issues` dispatch. No measurement showed a gain at `xhigh`, and the `issue-auditor` cold read still checks every issue before it files.
+- **Review lanes keep their tiers.** The guidance gives no review-specific reason to move them, and the first section's figures still favor Opus 5.5 at `medium` over Sonnet 5.5 at `high`. The trial below still decides any move.
+- **Builds take the session's effort.** `/orc` builds in the main session, so the person or runner that starts it picks the level. For runners that pass `--effort` per session, the guidance points to `medium` for Small and Medium issues, `high` for Large and Huge, and `high` for `/fix`. A runner must not set `CLAUDE_CODE_EFFORT_LEVEL`: it overrides every agent's frontmatter `effort`, the review lanes' included.
+
+Revisit this section when Anthropic's next models ship, expected around mid-to-late January 2027. Reset effort from each new model's own default instead of carrying these levels over.
+
+Sources:
+
+- [Claude Code: model configuration](https://code.claude.com/docs/en/model-config)
+- [Claude Code: subagents, choose a model and effort](https://code.claude.com/docs/en/sub-agents)
+
 ## Trial: review lanes on Sonnet 5.5
 
 Opened on 2026-11-12. The guide puts "repeated agent tasks (investigation, review, drafting)" on Sonnet 5.5 at `medium`, at half Opus 5.5's per-token price. The first section's evidence points the other way: Opus 5.5 at `low` outscores Sonnet 5.5 at `medium` for about the same cost. That evidence is a general index, not a review measure, and the guide's last advice is to measure on your own work. This trial does that before any lane moves.
 
-**How to run it.** In a target repo, run `/orc-review` twice on the same branch in separate sessions: once as installed, and once with `quality-reviewer` and `architecture-reviewer` set to `model: claude-sonnet-5-5` and `effort: medium` in that repo's `.claude/agents/`. Restore both files afterward. The verifier stays on Opus 5.5 at `medium` in both runs. Record each lane's raised and kept counts from the plan lines or saved reports, and the review's cost from `/retro`. Note any finding that only one run kept, and whether it was real.
+**How to run it.** In a target repo, run `/orc-review` twice on the same branch in separate sessions: once as installed, and once with `quality-reviewer` and `architecture-reviewer` set to `model: claude-sonnet-5-5` and `effort: medium` in that repo's `.claude/agents/`. Restore both files afterward. The verifier stays on Opus 5.5 at `high` in both runs. Record each lane's raised and kept counts from the plan lines or saved reports, and the review's cost from `/retro`. Note any finding that only one run kept, and whether it was real.
 
 | Branch and repo | Lane | Opus 5.5 raised / kept | Sonnet 5.5 raised / kept | Kept only by one run | Review cost (Opus / Sonnet) |
 | --------------- | ---- | ---------------------- | ------------------------ | -------------------- | --------------------------- |
