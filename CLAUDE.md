@@ -48,7 +48,7 @@ Practical consequence: when editing skill or agent content on `dev`, you can lea
 
 ## Shipping a release
 
-The maintainer's `/ship` takes `dev` to a published release and updates their copied install in `~/.claude/`. It lives at `.claude/skills/ship/SKILL.md`, ignored through `.git/info/exclude`, so it exists only in the maintainer's checkout and never ships.
+The maintainer's `/release` takes `dev` to a published release and updates their copied install in `~/.claude/`. It prepares the release, then runs the maintainer's global `/ship` (`~/.claude/skills/ship/`) for the push, the pull request, and the merge. It lives at `.claude/skills/release/SKILL.md`, ignored through `.git/info/exclude`, so it exists only in the maintainer's checkout and never ships.
 
 However a release goes out, leave the guard nothing to fix before the PR, so the merge doesn't wait on a fix commit or fail on a missing changelog section. When pack content changed since the last tag, `plugin.json`'s version must have no tag yet: bump it by hand otherwise (the next minor when a commit since the tag is a `feat:`, else the next patch) and sync every `pack:` marker. `CHANGELOG.md` needs that version's section, covering every change since the last tag and dated today. Run `npx prettier@3 --write .` and commit what it changes.
 
