@@ -296,7 +296,7 @@ Once enabled, the model gets the four Task tools (`TaskCreate`, `TaskGet`, `Task
 
 - **Run it on Opus 5.5 (`claude-opus-5-5`).** `/orc` refuses to start on Opus 5 (`claude-opus-5`, the 5.0 release), which hallucinates, drifts off task, and reports problems that aren't there.
 - **You start it; it doesn't start itself.** `/orc`, `/do`, and `/fix` are user-invoked only, so Claude never runs them on its own.
-- **It commits to your working branch** (typically `dev`) and pushes only when you say so. It **never opens a PR, never touches `main`, and never force-pushes.** Promoting to your release branch stays your decision.
+- **It commits to your working branch** (typically `dev`) and pushes only when you say so, and only its own commits: if the branch also holds another session's commits, it asks before pushing them. It **never opens a PR, never touches `main`, and never force-pushes.** Promoting to your release branch stays your decision.
 - **It won't fake a pass.** It fixes the cause of a failing check and never weakens, skips, or deletes a test to get green. A failure it can't fix stops the run and comes back to you.
 - **It's for repos that track work as GitHub issues** and use `gh`. A plain-text request works without an issue board.
 - **When a mistake repeats,** it proposes the check that would have caught it. That covers three cases: you correct it on something it should have known, a review finding breaks a rule your docs already state, or a defect it fixes has copies elsewhere in the code. It tries a design change that makes the mistake impossible first, then a lint rule (whose message says what to use instead), a type, a test, or a hook, and a line in `CLAUDE.md` only when nothing deterministic fits. It adds the check only when you say yes.
