@@ -1,6 +1,6 @@
 ---
 name: orc
-pack: orc-pack@2.5.1
+pack: orc-pack@2.6.0
 description: Works GitHub issues end to end in any repo, one at a time in this session - read, plan, pin the behaviour in tests, build, screenshot UI, update the docs, and commit each issue, with the run shown as a paceline progress bar. Takes one issue, a list, a range, "next N" to pick the N most important open issues from the board, or a plain-text request to work as if it were an issue, for example "/orc 356", "/orc 356 357 360", "/orc 350-360", "/orc next 10", or "/orc add a CSV export to the reports page". `/do` is the same skill under another name, and `/fix` runs it on a review's findings.
 argument-hint: "<issue> [<issue> ...] | <first>-<last> | next [N] | <text request>"
 disable-model-invocation: true
@@ -23,7 +23,7 @@ Read the repo's `CLAUDE.md` or `AGENTS.md`, its `.claude/rules/`, and its manife
 - **Gates present:** rely on them. You don't run those checks by hand to prove anything.
 - **No gates:** before each commit, run the repo's format check, the type check, and the tests that cover the files you changed, and confirm you deleted no test, added no `.only` or `.skip`, and removed no assertion. A commit that fails the repo's own checks is the most common defect a later review finds, so never skip this.
 
-Either way, when a check fails, fix the cause. Never weaken, skip, or delete a test to get green. Retry a blocked commit unchanged only when a flagged item is intended, such as a test removed with the code it covered, and say why in your reply. A real failure you can't fix is a stop: ask the owner.
+Either way, when a check fails, fix the cause. Never weaken, skip, or delete a test to get green. Retry a blocked commit unchanged only when a flagged item is intended, such as a test removed with the code it covered, and say why in your reply. A real failure you can't fix is a stop: ask the owner. A failure only in a file another session left uncommitted isn't yours: never edit or stage that file, and name it in the report. If it blocks your commit, that's a stop.
 
 ## 1. Resolve the list
 
@@ -98,14 +98,15 @@ Work through the approved list without stopping between issues:
 1. **Pin the behaviour.** Write the tests for new logic from the plan first, where the repo keeps its tests. For a bug, start with a failing test that reproduces it. With a failure map, one test per row drives that upstream signal and asserts the error kind and what the user sees. After that, change the code, not those tests.
 2. **Build it,** at the scope the plan set. Fix a small problem next to your change and mention it. Note anything larger or unrelated for the report instead of building it or filing it.
 3. **Schema changes:** use the repo's own migration tool and keep the migration additive. Apply it only to a local or test database and confirm it landed. Never point a database command at a shared or production database.
-4. **Look at UI changes** with the repo's verification recipe when it has one. Otherwise use a running dev server, or start one in the background, and screenshot each changed route with a Playwright script in the scratchpad, signed in as the role the change is for:
+4. **Check what's running is the new code.** When the change runs in a long-lived process (a server, worker, or scheduler that doesn't reload on its own) or shows through stored output (saved HTML, a cache, generated files), restart the process or regenerate the output before you check the behaviour or screenshot it, and say which in the report. A passing test doesn't prove the running system changed.
+5. **Look at UI changes** with the repo's verification recipe when it has one. Otherwise use a running dev server, or start one in the background, and screenshot each changed route with a Playwright script in the scratchpad, signed in as the role the change is for:
    - at 390 and 1440 pixels wide
    - in light and dark (`colorScheme`, with no saved theme)
 
    Name each file `<issue>-<route>-<width>-<theme>.png`. Look at every shot yourself, and fix what's wrong before moving on.
 
-5. **Update the docs** in the same change when the behaviour they describe changes: the matching doc or spec, the README, or a `.claude/rules/` file. Docs carry no issue numbers, dates, or checklists. If the change contradicts a doc, spec, or ADR, stop and ask the owner before building it.
-6. **Commit** one commit per issue, with only that issue's files, through `commit-commands:commit` when that plugin is installed:
+6. **Update the docs** in the same change when the behaviour they describe changes: the matching doc or spec, the README, or a `.claude/rules/` file. Docs carry no issue numbers, dates, or checklists. If the change contradicts a doc, spec, or ADR, stop and ask the owner before building it.
+7. **Commit** one commit per issue, with only that issue's files, through `commit-commands:commit` when that plugin is installed:
    - The subject names the change.
    - The body has one line per change, plus `Closes #<n>` when every `Done when` line holds and you can point to its proof, or `Refs #<n>` when any is left.
 
@@ -149,7 +150,7 @@ This covers "review", and the owner running `/orc-review` (or the project's `/de
 
 ## When the owner says push
 
-Push the integration branch and confirm `git status` shows it up to date with its remote. Then, for each issue that's fully resolved, comment and close it:
+Push only this run's commits. First run `git fetch` and `git log --oneline origin/<branch>..HEAD`: if it lists a commit this run didn't make, such as one another session made in this checkout, don't push. List those commits and ask the owner whether they go too. Otherwise push the integration branch and confirm `git status` shows it up to date with its remote. Then, for each issue that's fully resolved, comment and close it:
 
 ```bash
 gh issue comment <n> --body-file <scratchpad>/issue-<n>.md

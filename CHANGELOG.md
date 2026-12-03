@@ -18,6 +18,29 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.6.0] - 2026-12-03
+
+**Summary.** `/orc` now pushes only its own commits. Before a push, it lists what the integration branch would send, and if another session made commits in the same checkout, it asks before pushing them. A check that fails only because of a file another session left uncommitted is no longer the run's to fix. `/orc` also restarts a long-lived process or regenerates stored output before it checks a change, so a server still running old code or saved HTML can't make a fix look broken or finished when it isn't. Separately, the `verifier` moves to `high` effort, and `/issues` (with the `/issues` subagents that `/triage` and an unattended `/issues` start) moves from `xhigh` to `high`, following Anthropic's December 2026 effort guidance.
+
+**Changed areas.**
+
+- **`skills/orc/SKILL.md`**:
+  - **0. Learn the repo**, the paragraph after **Gates**: a check that fails only on a file another session left uncommitted isn't the run's. The run never edits or stages that file and names it in the report. When it blocks the run's commit, that's a stop.
+  - **3. Build each issue**: a new item 4, **Check what's running is the new code**. When the change runs in a long-lived process (a server, worker, or scheduler that doesn't reload on its own) or shows through stored output (saved HTML, a cache, generated files), the run restarts the process or regenerates the output before it checks the behaviour or takes screenshots, and the report says which. **Look at UI changes**, **Update the docs**, and **Commit** move to items 5, 6, and 7.
+  - **When the owner says push**: the run first runs `git fetch` and `git log --oneline origin/<branch>..HEAD`. When that lists a commit the run didn't make, it doesn't push. It lists those commits and asks the owner whether they go too.
+  - Refresh.
+- **`agents/verifier.md`**: `effort` changes from `medium` to `high`. It is the last filter before a fix and runs once per review round. Refresh.
+- **`skills/issues/SKILL.md`**: frontmatter `effort` changes from `xhigh` to `high`. The **Model** paragraph's unattended hand-off now dispatches its subagent at `effort: "high"`. Refresh.
+- **`skills/triage/SKILL.md`**: step 7 item 6 dispatches its `/issues` subagents at `effort: "high"`. Refresh.
+
+**Update steps.** Refresh the four files above and move every `pack:` marker to `orc-pack@2.6.0`. No new or removed files, and nothing to change in a project's review profile or repo lanes. An install coming from an older version also applies every section in between.
+
+**Breaking changes.** None. A run that used to push another session's commits along with its own now stops and asks first.
+
+**Files to read.** `skills/orc/SKILL.md` (**0. Learn the repo**, **3. Build each issue**, **When the owner says push**), `agents/verifier.md`, `skills/issues/SKILL.md`, `skills/triage/SKILL.md`.
+
+---
+
 ## [2.5.1] - 2026-11-26
 
 **Summary.** A security patch for three helper scripts that copy text from outside the session into files an agent reads. `/triage`'s board snapshot now cleans every issue, pull request, label, milestone, login, branch, and commit string before it writes it, and puts each issue body and comment inside a fence that text in the body can't close. It also refuses a repo name that isn't `owner/name`. `/retro`'s usage script masks secrets in every string it writes, and `/shipcheck`'s smoke runner keeps tokens in URLs and console errors out of its results and records failures only from the app it's checking. This closes [#62](https://github.com/rogadev/orc-pack/issues/62). No skill or agent prompt changed. What 2.5.0 added (`/issues`, `/triage`, and `issue-auditor`) is in the [2.5.0 release notes](https://github.com/rogadev/orc-pack/releases/tag/v2.5.0).
