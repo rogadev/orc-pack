@@ -20,7 +20,7 @@ This is a project profile for orc-pack's `orc-review` skill. First check that th
 
 ## Checks
 
-Check-only commands for the gate. **When** is `always`, a path condition, or `remind` (never run; name it under **Needs your attention** when the condition's paths change). The `install` row is the frozen install orc-review runs inside a range's worktree, never a link to another checkout's install.
+Check-only commands for the gate. **When** is `always`, a path condition, or `remind` (the review never runs it; when the condition's paths change, `/fix` runs it after its fixes). The `install` row is the frozen install orc-review runs inside a range's worktree, never a link to another checkout's install.
 
 | Check     | Command     | When     |
 | --------- | ----------- | -------- |
@@ -80,7 +80,7 @@ A bullet that starts with `Blocker:` or `Warning:` fixes the severity of a findi
 
 ## After verification
 
-<Optional. A repo agent that runs after the verifier, for example one that rewrites verified findings in plain language with a fix order: the agent, when it runs (for example "at least one Blocker or three Warnings"), and what its answer replaces in the report. Delete the section to skip it.>
+<Optional. A repo agent that runs after the verifier, for example one that rewrites verified findings in plain language with a fix order: the agent, when it runs (for example "at least one Blocker or three Warnings"), and what its answer replaces in the report. The review routes anything else it raises, such as a note that disputes a finding, so name no report section for it. Delete the section to skip it.>
 
 ## Report destination
 

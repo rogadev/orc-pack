@@ -14,7 +14,7 @@ If any step fails (offline, rate-limited, no `gh` or `curl`, no marker, no git d
 
 ## The report line
 
-For `/orc`, put it on its own line just above the closing bold line; for `/orc-review`, put it last under **Needs your attention**. Fill in the versions and the release URL `https://github.com/<owner/repo>/releases/tag/<tag>`:
+For `/orc`, put it on its own line just above the closing bold line; for `/orc-review`, put it last under **Review notes**. Fill in the versions and the release URL `https://github.com/<owner/repo>/releases/tag/<tag>`:
 
 - **Copied install:** `orc-pack <latest> is out; this run used <installed> (<release URL>). Run /update-orc in a new session to update.`
 - **Plugin install:** `orc-pack <latest> is out; this run used <installed> (<release URL>). Run /plugin update orc-pack@orc-pack, or turn on auto-update for the orc-pack marketplace under Marketplaces in /plugin.`

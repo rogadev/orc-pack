@@ -76,6 +76,13 @@ Then dispatch a separate `general-purpose` verifier with `model: "opus"` per fil
 
 For every obligation not marked **kept**, restore the original section or fix the wording, then re-verify that section. A file is done only when every obligation is kept.
 
+Keep a finished rewrite only if its estimated token saving reaches the minimum for how often the file loads. A percentage would treat `skills/orc/SKILL.md`, loaded on every run, the same as a reference loaded only for one stack. The minimums are where a saving outweighs the maintainer's review time and the risk of rewording text tuned by hand:
+
+- A skill body or agent body: 300 tokens.
+- A reference file, `INSTALL.md`, or `UPDATE.md`: 500 tokens.
+
+Judge a changed `description:` on its own, because it loads into every session of every repo with the pack installed: keep that change if it saves at least 25 tokens, even when the body's saving falls short. Restore whatever falls below its minimum, and list a file with nothing kept as "already tight".
+
 ### 3. Check cross-file references
 
 The rewrite can break a link between files. For every changed file, confirm that:
@@ -101,6 +108,5 @@ End with:
 - **Biggest cuts:** the largest removals by category, one line each, for example "removed the scope rules repeated from `builder-contract.md` in four builders".
 - **Kept on purpose:** text that looked cuttable but stayed, and why.
 - **Restored:** obligations the verifier caught and how each was fixed.
+- **Already tight:** files left unchanged because their saving fell below its minimum.
 - **Changelog:** the section edited.
-
-Leave a file unchanged if condensing it would save under 3% of its tokens, and list it as "already tight".

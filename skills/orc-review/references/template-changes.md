@@ -1,6 +1,6 @@
 # Review template changes
 
-**Current review template: 5.**
+**Current review template: 6.**
 
 The review template is `profile-template.md` and `lane-template.md` together: the shape of a project's profile and of its repo lanes. Its number moves only when a change would make an existing profile or lane read differently or miss something, which is rare; pack releases that change anything else leave it alone. It is not the pack version.
 
@@ -47,3 +47,12 @@ Each section below lists, for one template version, what an existing profile or 
 **Summary:** the profile stops, rather than running a partial review, when the review suite isn't in the repo's own `.claude/`.
 
 - **5.1 Review suite guard:** replace the profile's opening hand-off paragraph with the current `profile-template.md` one, which first checks that the repo's `.claude/` holds `orc-review`, orc's standards, and every generic lane, and stops naming what's missing when it doesn't. Setup's **Pack files first** step installs those files in the same run, so commit them with the profile. Keep the rest of the paragraph as the profile has it.
+
+## Template 6 (orc-review 2.7.0)
+
+**Summary:** the review decides where every item in its report goes, so a profile and its agents describe an item without sending it to a report section.
+
+A profile left as it is still works: the review reads a line that sends an item to a section as saying what the item is, and routes it itself.
+
+- **6.1 Remind checks:** replace the `remind` wording in the **Checks** paragraph with the current `profile-template.md` sentence: the review never runs a `remind` check, and `/fix` runs it after its fixes when the condition's paths change. Keep the rest of the paragraph.
+- **6.2 Report sections:** find each line in the profile, its references, its repo lanes, and its **After verification** agent that sends an item to a report section, most often **Needs your attention**: an `Advisor note:`, a check that did not run cleanly, a lane edited this session. Rewrite each to say what the item is and leave out the section; an `Advisor note:` that disputes a finding is one the review settles. Report each line changed.
