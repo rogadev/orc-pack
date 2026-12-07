@@ -18,6 +18,30 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.7.0] - 2026-12-07
+
+**Summary.** `/orc-review` now decides its open items instead of handing them to the owner, so `/fix` can build the answers. The orchestrator settles each finding the verifier marks "needs context", and each choice a finding leaves open, as a senior engineer on the project would: it investigates what it can (code, docs, specs, issues, sibling checkouts, read-only checks) and records a finding with its fix, or a decision with why, how to reverse it, and what `/fix` builds. **Needs your attention** now holds only calls reserved to the owner (policy, a security boundary, an external API contract, money, data loss, or a call the repo's docs reserve), each with a recommendation, and steps that need access an agent lacks, each with the exact step. Everything that only informs moves to a new **Review notes** section.
+
+**Changed areas.**
+
+- **`skills/orc-review/SKILL.md`**:
+  - **4. Verify**: a new paragraph, **Settle every open item yourself**, after **Escalate a `quick` review once**. "Needs context" findings no longer go straight to **Needs your attention**.
+  - **5. Report**: the template gains a **Decisions** section (the call, why, how to reverse it, what `/fix` builds) and a **Review notes** section. **Needs your attention** keeps only reserved calls and person-only steps. Files a lane didn't read, flaky or environmental test failures, checks that did not run, `remind` checks, worktree leftovers, profile defects, a failed **After verification** agent, and the update-check line all move to **Review notes**. An item left to the owner doesn't set the verdict. The bold action line names `/fix` when a decision builds something, and names an item as the owner's only when it is under **Needs your attention**.
+  - Refresh.
+- **`agents/verifier.md`**: a "Needs context" verdict now says what would settle it and gives the verifier's recommendation, in a new **Settle:** line of the output format. Refresh.
+- **`skills/orc/SKILL.md`**, **Fixing review findings**: **Decisions** builds the report's decisions as recommended and re-decides one only when the code now contradicts its reason. **Needs your attention** items stay the owner's, carried into the report with their recommendations, and don't stop the run. An older report with no **Decisions** section is settled the old way. **Show the triage** lists decisions that build something and owner items. Refresh.
+- **`skills/orc/references/update-check.md`**: `/orc-review`'s update line goes under **Review notes**. Refresh.
+- **`skills/orc-review/references/profile-template.md`**: a `remind` check is named under **Review notes**. A wording change only: the review template stays at 5, and an existing profile's **Checks** sentence needs no edit, because `/orc-review` decides where the line goes.
+- **`README.md`**: the `/orc-review` and `/fix` sections describe the new report.
+
+**Update steps.** Refresh the five pack files above and move every `pack:` marker to `orc-pack@2.7.0`. No new or removed files, and nothing to change in a project's review profile or repo lanes. An install coming from an older version also applies every section in between.
+
+**Breaking changes.** None. A saved report from an older version still works with `/fix`, which settles its **Needs your attention** choices itself.
+
+**Files to read.** `skills/orc-review/SKILL.md` (**4. Verify**, **5. Report**), `agents/verifier.md`, `skills/orc/SKILL.md` (**Fixing review findings**), `skills/orc/references/update-check.md`.
+
+---
+
 ## [2.6.0] - 2026-12-03
 
 **Summary.** `/orc` now pushes only its own commits. Before a push, it lists what the integration branch would send, and if another session made commits in the same checkout, it asks before pushing them. A check that fails only because of a file another session left uncommitted is no longer the run's to fix. `/orc` also restarts a long-lived process or regenerates stored output before it checks a change, so a server still running old code or saved HTML can't make a fix look broken or finished when it isn't. Separately, the `verifier` moves to `high` effort, and `/issues` (with the `/issues` subagents that `/triage` and an unattended `/issues` start) moves from `xhigh` to `high`, following Anthropic's December 2026 effort guidance.

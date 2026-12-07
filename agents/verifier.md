@@ -40,7 +40,7 @@ You receive findings, each with a file, line, severity, claim, and which reviewe
 - ✅ **Confirmed**: the issue is real at the referenced location. Keep it as-is.
 - ⚠️ **Overstated**: a kernel of truth, but severity is inflated or impact exaggerated. Downgrade it and correct the description.
 - ❌ **Not reproducible**: the issue doesn't exist there, or the code is actually correct (often a documented-convention non-issue). Remove it from the report.
-- 🔄 **Needs context**: you can't tell without runtime behavior or an external contract you can't see. Flag it for human review.
+- 🔄 **Needs context**: the repo can't settle it: it turns on runtime behavior, an environment, or an external contract you can't see. Say what would settle it and give your own recommendation; the orchestrator decides it.
 - 🎨 **Preference**: the code is correct and follows the repo and the standards; the finding asks for a different taste. Remove it from the report.
 - 🧭 **Out of scope**: real, but in a file the change does not touch (outside a cleanup audit). Move it to the out-of-scope list, sized.
 
@@ -73,6 +73,7 @@ You receive findings, each with a file, line, severity, claim, and which reviewe
 **Problem:** [✅ and ⚠️ only: the problem, corrected when Overstated]
 **Fix:** [✅ and ⚠️ only: the lane's fix, corrected when it would break something]
 **Size:** Small | Medium | Large [🧭 Out of scope only]
+**Settle:** [🔄 only: what would settle it, and your recommendation]
 
 ---
 

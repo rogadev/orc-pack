@@ -61,9 +61,9 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 
 At every scope, named items included, a finding the code shows is false gets no change: list it as `not a defect`, with why.
 
-**Decisions.** At either of those two scopes, also settle each item under the report's **Needs your attention** that asks the owner to choose, such as whether a debug page stays. Make the call when an expert would make it without asking, and say how to reverse it. Leave a real toss-up, or a call on policy, a security boundary, an external contract, or spending money, to the owner, with your recommendation, in the report; it doesn't stop the run. An item that only informs, such as a flaky test, needs nothing.
+**Decisions.** The review has already decided its open items. At either of those two scopes, also build each **Decisions** entry that builds something, as recommended. Re-decide an item only when the code now contradicts its reason, and say how to reverse your call. Items under **Needs your attention** stay the owner's: carry each into your report with its recommendation; they don't stop the run. **Review notes** need nothing. In an older report with no **Decisions** section, settle each choice under **Needs your attention** as `/orc-review`'s step 4 does.
 
-**Show the triage.** The plan message lists every finding (with its severity dot) and every decision, and marks each one `fix`, `skip`, or `owner`, with a one-line reason for each skip.
+**Show the triage.** The plan message lists every finding (with its severity dot), every decision that builds something, and every owner item, and marks each one `fix`, `skip`, or `owner`, with a one-line reason for each skip.
 
 **Fix the kind, not only the instance.** A review finding is a sample of a kind of defect, not the whole of it. Before fixing one, name its kind (a failure mode missing at a boundary, a route without an auth check, a handler without its loading state), then check the rest of the reviewed range for the same kind: at a boundary, its whole failure map from `references/standards/errors.md`. Fix every instance in the same commit as the finding. Those siblings are in scope even for a text request scoped to the review's items, because they are the same defect; a different defect you notice still goes in the report. Step 4's tally lists them apart from the review's own counts. Then `git grep` for copies of the same defect outside the reviewed range, because those are what the next agent copies. They're outside the fix's scope: list them in the report with a proposed check, as **When a mistake repeats** says, and change one only when your fix removes its cause.
 
@@ -132,7 +132,7 @@ Then, for each issue, give:
 
 Then list the dropped numbers and why.
 
-**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why, plus the siblings the sweep in **Fixing review findings** found and fixed, each with the finding it came from. List each decision you made, with how to reverse it, and each one left to the owner, with your recommendation. The bold done line carries the fixed counts.
+**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why, plus the siblings the sweep in **Fixing review findings** found and fixed, each with the finding it came from. List each decision you built or re-decided, with how to reverse it, and each owner item, with its recommendation. The bold done line carries the fixed counts.
 
 If this run started the dev server, stop it and confirm its port is free.
 
