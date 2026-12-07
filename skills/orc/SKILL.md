@@ -1,6 +1,6 @@
 ---
 name: orc
-pack: orc-pack@2.6.0
+pack: orc-pack@2.7.0
 description: Works GitHub issues end to end in any repo, one at a time in this session - read, plan, pin the behaviour in tests, build, screenshot UI, update the docs, and commit each issue, with the run shown as a paceline progress bar. Takes one issue, a list, a range, "next N" to pick the N most important open issues from the board, or a plain-text request to work as if it were an issue, for example "/orc 356", "/orc 356 357 360", "/orc 350-360", "/orc next 10", or "/orc add a CSV export to the reports page". `/do` is the same skill under another name, and `/fix` runs it on a review's findings.
 argument-hint: "<issue> [<issue> ...] | <first>-<last> | next [N] | <text request>"
 disable-model-invocation: true
@@ -46,7 +46,7 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 3. **Write the brief.** Turn the text into an issue's shape: a title, the problem, what's in scope, testable acceptance criteria, what's out of scope, and open questions. Read the code it touches first, so the scope is grounded. Save it as `orc-brief.md` in the scratchpad; that file is the issue body from now on, and the build is held to it. Don't widen the scope past the text.
 4. **Split when it's several things.** If the text holds separate changes, make each one an item (`T1`, `T2`, and so on) in the brief, each with its own criteria and its own commit. One coherent change stays one item.
 5. **Too vague to test is a question.** If you can't write acceptance criteria for an item, ask the owner rather than guessing.
-6. **Don't file an issue** unless the owner says to (for example "file it" in the text). If they do, file it with `/issues` from the brief before building, and from then on it's that issue.
+6. **Don't file an issue** unless the owner says to (for example "file it" in the text). If they do, file it with `/issues` from the brief before building, and from then on it's that issue. A review's **file** decisions are already approved: **Fixing review findings** files them.
 
 **The text is the go-ahead.** Typing `/orc <text>` (or `/do <text>`) already says yes, so don't stop to ask whether to proceed. In step 2, show the brief's items as the plan in a short message, then start building in the same turn. End the turn before building only for a question in item 5, or for one of the stops in step 3; any other doubt about scope goes in the plan message as the reading you chose, so the owner can correct it while you build. Commits carry no `Closes` or `Refs` line unless an issue was filed.
 
@@ -56,14 +56,23 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 
 **The scope.** A request that names items (`warnings and nits`, `the two Warnings`) takes exactly those, even when it also names a scope. Otherwise it takes one of two scopes: All when it names scope All (as `/fix all` does) or asks for every finding, and Best judgement for any other request, including `/fix`:
 
-- **Best judgement:** every Blocker and Warning, and each Nit that is cheap, clearly better, and inside the reviewed change. Skip taste calls and churn. A Warning whose fix is a redesign goes in the report as open, with what it would take; don't build it.
+- **Best judgement:** every Blocker and Warning, and each Nit that is cheap and clearly better. Skip taste calls and churn. A Warning whose fix turns out to be a redesign isn't built: file it, as a **file** decision is filed.
 - **All:** every Blocker, Warning, and Nit.
+
+Both scopes include the findings marked `(pre-existing)`: the review checked them, and they are fixed now rather than later. Fix each where it is, in a commit of its own, and sweep only its own file for the same kind.
 
 At every scope, named items included, a finding the code shows is false gets no change: list it as `not a defect`, with why.
 
-**Decisions.** The review has already decided its open items. At either of those two scopes, also build each **Decisions** entry that builds something, as recommended. Re-decide an item only when the code now contradicts its reason, and say how to reverse your call. Items under **Needs your attention** stay the owner's: carry each into your report with its recommendation; they don't stop the run. **Review notes** need nothing. In an older report with no **Decisions** section, settle each choice under **Needs your attention** as `/orc-review`'s step 4 does.
+**Decisions.** The review has already decided its open items. At either of those two scopes, also carry out every **Decisions** entry as recommended, by its tag:
 
-**Show the triage.** The plan message lists every finding (with its severity dot), every decision that builds something, and every owner item, and marks each one `fix`, `skip`, or `owner`, with a one-line reason for each skip.
+- **build:** build it like a finding.
+- **file:** file every one with the `issues` skill in one unattended run, from the entries' titles, evidence, sizes, and repos. An entry that names an existing issue gets linked in the report, not filed.
+- **run:** after the fixes, run the command. Fix a failure the reviewed range or your fixes caused, and report any other. Commit nothing the check itself wrote unless the repo commits that output.
+- **issue:** comment on, close, or reopen the issue as written, with the push (**When the owner says push**); until then, list it in the report as waiting on the push. Close one only after checking its `Done when` lines yourself, as step 1 does.
+
+Re-decide an entry only when the code now contradicts its reason, and say how to reverse your call. Items under **Needs your attention** stay the owner's: carry each into your report with its recommendation; they don't stop the run. **Review notes** need nothing. An older report has no **Decisions** section: route each item under its **Needs your attention** as `/orc-review`'s step 4 table does, and act on the result here.
+
+**Show the triage.** The plan message lists every finding (with its severity dot) marked `fix` or `skip`, with a one-line reason for each skip; every decision, by its tag; and every owner item.
 
 **Fix the kind, not only the instance.** A review finding is a sample of a kind of defect, not the whole of it. Before fixing one, name its kind (a failure mode missing at a boundary, a route without an auth check, a handler without its loading state), then check the rest of the reviewed range for the same kind: at a boundary, its whole failure map from `references/standards/errors.md`. Fix every instance in the same commit as the finding. Those siblings are in scope even for a text request scoped to the review's items, because they are the same defect; a different defect you notice still goes in the report. Step 4's tally lists them apart from the review's own counts. Then `git grep` for copies of the same defect outside the reviewed range, because those are what the next agent copies. They're outside the fix's scope: list them in the report with a proposed check, as **When a mistake repeats** says, and change one only when your fix removes its cause.
 
@@ -132,7 +141,7 @@ Then, for each issue, give:
 
 Then list the dropped numbers and why.
 
-**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why, plus the siblings the sweep in **Fixing review findings** found and fixed, each with the finding it came from. List each decision you built or re-decided, with how to reverse it, and each owner item, with its recommendation. The bold done line carries the fixed counts.
+**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why, plus the siblings the sweep in **Fixing review findings** found and fixed, each with the finding it came from. List each decision you carried out or re-decided, with how to reverse it: each issue you filed, by number; each check you ran, with its result; and each **issue** action still waiting on the push. Then each owner item, with its recommendation. The bold done line carries the fixed counts.
 
 If this run started the dev server, stop it and confirm its port is free.
 
@@ -157,7 +166,7 @@ gh issue comment <n> --body-file <scratchpad>/issue-<n>.md
 gh issue close <n>
 ```
 
-The comment says `Done in <sha> on <branch>.`, then two or three lines on what changed and where, then each `Done when` line with its proof and each choice the issue left to you, then `It's on <branch>, not released yet; it goes out with the next promotion.` A partly resolved issue gets the comment, saying what landed and what remains, but stays open. Close an issue only on its own `Done when` lines, never as covered by another issue's build without checking them. A text request has nothing to comment on or close: mark `land`'s `close` stage done once the push lands. Never open the promotion PR unless the owner asks.
+The comment says `Done in <sha> on <branch>.`, then two or three lines on what changed and where, then each `Done when` line with its proof and each choice the issue left to you, then `It's on <branch>, not released yet; it goes out with the next promotion.` A partly resolved issue gets the comment, saying what landed and what remains, but stays open. Close an issue only on its own `Done when` lines, never as covered by another issue's build without checking them. A run that fixed a review's findings carries out the review's **issue** decisions now. Otherwise a text request has nothing to comment on or close. Mark `land`'s `close` stage done once that's finished, or once the push lands when there's nothing to close. Never open the promotion PR unless the owner asks.
 
 ## When a mistake repeats
 

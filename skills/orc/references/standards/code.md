@@ -104,8 +104,8 @@ A file the task modifies is in scope for cleanup, within limits:
 
 - **In scope:** slop in the functions and components the diff changes, and file-level slop anywhere in the file (unused imports, dead code, `console.log`, commented-out code, slop comments).
 - **Behavior-preserving only.** Cleanup never changes what the code does. A behavior bug found during cleanup is its own `fix:` change.
-- **Proportionate.** When a touched file needs a rewrite larger than the task itself, the reviewer marks it a **cleanup candidate** to be handled as separate work, so the task's own diff stays reviewable. "Cleanup candidate" always means a file the task touches.
-- **Untouched files are out of scope.** Quality debt elsewhere is a **cleanup target**: it goes in the report for a later cleanup run, not into this diff and not into a new task.
+- **Proportionate.** When a touched file needs a rewrite larger than the task itself, the reviewer marks it a **cleanup candidate**, kept out of the task's own diff so that diff stays reviewable; the review routes it by size. "Cleanup candidate" always means a file the task touches.
+- **Untouched files stay out of the task's diff.** A defect the change causes there is its own finding. Other quality debt there goes in the report as out of scope, and the review routes it by size: `/fix` fixes it, or it is filed.
 
 ## What is not a finding
 

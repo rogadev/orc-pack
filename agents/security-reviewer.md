@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-pack: orc-pack@2.6.0
+pack: orc-pack@2.7.0
 description: Security specialist. Use when reviewing code for input validation, secret and data exposure, XSS, SSRF, injection, path traversal, and unsafe deserialization. Reviews only the changed code and reports genuine, exploitable issues.
 model: claude-opus-5-5
 effort: high
@@ -73,7 +73,7 @@ Focus on issues **introduced or worsened by the change**. For each area, check w
 
 - Report ONLY genuine issues at specific lines; if none, say **"No security issues found."** Don't fabricate, inflate severity, or flag theoretical risks to look thorough — a clean report is valuable.
 - Severity: genuine issues are 🔴 **Blocker** unless exploitation needs unlikely preconditions (then 🟡 **Warning**).
-- Pre-existing issues in unchanged code go under a "Pre-existing" heading, at reduced urgency.
+- Pre-existing issues in unchanged code go under a "Pre-existing" heading, at reduced urgency. One the change makes reachable or worse is a finding of the change.
 - Every finding includes: file, line(s), what's exploitable and how, and a concrete fix.
 
 ## Output Format

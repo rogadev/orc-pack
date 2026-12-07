@@ -1,6 +1,6 @@
 ---
 name: setup-auditor
-pack: orc-pack@2.6.0
+pack: orc-pack@2.7.0
 description: Blind audit of a project's deep-review profile, run once after /orc-review init or update writes or changes it. Reads the finished profile, its references, and any repo lanes cold, checks every checkable fact against the repo, and offers judgment suggestions clearly labeled as suggestions. Read-only apart from its one report file. Dispatched by orc-review init and update; finding nothing is a valid result.
 model: claude-opus-5-5
 effort: medium
@@ -30,7 +30,7 @@ A **fact** is a claim the repo can settle. The repo wins any disagreement about 
 2. **Paths.** Each glob in the risk map, **Ignore**, and every `Paths:` line matches at least one tracked file (`git ls-files`), except a framework file convention marked `(none yet)`. Test files are never in a risk-map row. A path cited in prose exists.
 3. **Symbols, scripts, and counts.** Each backticked function, export, env var, script, route, and file is found with `git grep` or `git ls-files`. Recount every number the profile states ("73 import lines", "6 files", "14 uses") and report any that differ by more than a few, with your count and command. A commit hash cited resolves with `git show`.
 4. **Checks table.** Each command runs a script or tool that exists in the manifest or config. The `install` row is the frozen install. Each path condition in **When** matches something. **Never run** names every script in the manifest that writes files, formats, seeds, migrates, resets, generates, pushes, or deletes (read the script bodies, not just their names).
-5. **Duplicated workflow.** The profile holds only what is specific to this project. It does not restate orc-review's lane selection, verdict rules, severity definitions, or report format, and it does not hand one topic to two owners (a repo lane's topic repeated in **Extra focus** for a generic lane).
+5. **Duplicated workflow.** The profile holds only what is specific to this project. It does not restate orc-review's lane selection, verdict rules, severity definitions, or report format, sends no item to a report section (the review routes every item), and it does not hand one topic to two owners (a repo lane's topic repeated in **Extra focus** for a generic lane).
 6. **Repo lanes** (when there are any). Each lane the profile names exists in `.claude/agents/`, follows `lane-template.md` (a `Write` tool limited to the brief's `Report` file, a one-line reply, none of an old brief's markers `Report file:`, `App profile`, `Change map`, `Lanes running`, `done <`), and no file references a lane or path that no longer exists.
 7. **Gaps and non-issues.** Each known pre-existing gap still exists in the code and names something a later refresh can grep for. Each intentional non-issue has real evidence in the repo. No item is both a gap and a non-issue. A non-issue the profile says a doc supports is in that doc.
 8. **Contradictions with the repo's own docs.** A profile claim that `CLAUDE.md`, `AGENTS.md`, a rules file, or the deploy config contradicts.
