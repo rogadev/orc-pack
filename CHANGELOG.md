@@ -18,6 +18,28 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.7.1] - 2026-12-07
+
+**Summary.** A patch to 2.7.0 ([release notes](https://github.com/rogadev/orc-pack/releases/tag/v2.7.0)), which made `/orc-review` route every item and `/fix` carry out its decisions. 2.7.0 sent every `remind` check whose paths changed to `/fix` as a **run** decision, and `/fix` ran it without checking the profile's **Never run** list, so a reminder for a check that deletes a local database, seeds and deletes rows, or spends money could run unattended. Now the review sends such a check to **Needs your attention** with the command, and `/fix` refuses a **run** decision on **Never run**, or one that would lose data, spend money, or need a person, from any report. The retro and triage scripts and the shipcheck smoke runner also pass ESLint's recommended rules and oxlint again, so a repo whose linter covers `.claude/` no longer fails on them.
+
+**Changed areas.**
+
+- **`skills/orc-review/SKILL.md`**, **4. Verify**, the routing table: a `remind` check whose paths changed is **run** only when it isn't on **Never run** and loses no data, spends no money, and needs no person. When CI runs it on the branch, it's still a review note naming the job. Otherwise it goes to **Needs your attention** with the command and what it changes or costs.
+- **`skills/orc/SKILL.md`**, **Fixing review findings**, **Decisions**: a **run** entry on the profile's **Never run** list, or one that would lose data, spend money, or need a person, isn't run; `/fix` carries it into its report as an owner item with the command and why. This also covers reports saved by 2.7.0.
+- **`skills/orc-review/references/profile-template.md`**, **Checks**: the `remind` sentence names the same exceptions. A wording fix: the review template stays at 6, and an existing profile needs no change, because the workflow applies the rule whatever the profile says.
+- **`skills/retro/references/usage.mjs`**: an `if` statement replaces a ternary used for its side effects (`no-unused-expressions`, an error), and renamed variables no longer shadow `args` and `f` (`no-shadow`).
+- **`skills/triage/references/snapshot.mjs`**: a local named `run` no longer shadows the `run()` helper.
+- **`skills/shipcheck/references/smoke-runner.mjs`**: a `/* global document, innerWidth */` comment declares the browser globals its `page.evaluate` callback uses (`no-undef` under Node globals).
+- Every skill and agent file: `pack:` marker `orc-pack@2.7.1`.
+
+**Update steps.** Refresh the pack files above and move every `pack:` marker to `orc-pack@2.7.1` (`.claude-plugin/plugin.json` is 2.7.1). No new or removed files, and the review template stays at 6. A repo that added the pack's skill folders to its linter's ignore list because of these scripts can keep the entries or remove them. An install coming from an older version also applies every section in between.
+
+**Breaking changes.** None. Behavior change: `/fix` no longer runs a `remind` check that the profile's **Never run** lists or that would lose data, spend money, or need a person; it names it for the owner instead.
+
+**Files to read.** `skills/orc-review/SKILL.md` (**4. Verify**, the routing table's `remind` row), `skills/orc/SKILL.md` (**Fixing review findings**, **Decisions**).
+
+---
+
 ## [2.7.0] - 2026-12-07
 
 **Summary.** `/orc-review` now routes everything it turns up, so **Needs your attention** holds only what an agent can't do, and `/fix` carries out the rest. The review settles each item as a senior engineer on the project would, investigating what it can (code, docs, specs, issues, sibling checkouts and their tags, read-only checks such as a test, `gh`, or `curl` against a public URL). A defect the change caused is a finding wherever it is, including a comment, doc, or CI name in an untouched file that the change made wrong. A real problem the change didn't cause is a finding marked `(pre-existing)`, which `/fix` fixes now and which doesn't set the verdict. Everything else becomes a decision tagged with what `/fix` does with it (**build**, **file**, **run**, or **issue**), a call reserved to the owner (with a recommendation), a step that needs the owner's access (with the exact step), or a review note that asks nothing. When a lane leaves changed files on its own surface unread, the review sends it back once to read them. Where an item goes is the workflow's alone: a profile, repo lane, or advisor agent that still sends items to **Needs your attention** no longer does, and review template 6 offers to clean that wording out of each profile.
