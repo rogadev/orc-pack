@@ -1,8 +1,8 @@
 ---
 name: orc
 pack: orc-pack@2.8.0
-description: Works GitHub issues end to end in any repo, one at a time in this session - read, plan, pin the behaviour in tests, build, screenshot UI, update the docs, and commit each issue, with the run shown as a paceline progress bar. Takes one issue, a list, a range, "next N" to pick the N most important open issues from the board, or a plain-text request to work as if it were an issue, for example "/orc 356", "/orc 356 357 360", "/orc 350-360", "/orc next 10", or "/orc add a CSV export to the reports page". `/do` is the same skill under another name, and `/fix` runs it on a review's findings.
-argument-hint: "<issue> [<issue> ...] | <first>-<last> | next [N] | <text request>"
+description: Works GitHub issues end to end in any repo, one at a time in this session - read, plan, pin the behaviour in tests, build, screenshot UI, update the docs, and commit each issue, with the run shown as a paceline progress bar. Takes one issue, a list, a range, "next N" to pick the N most important open issues from the board, "next batch" to pick a batch sized for one run, or a plain-text request to work as if it were an issue, for example "/orc 356", "/orc 356 357 360", "/orc 350-360", "/orc next 10", or "/orc add a CSV export to the reports page". `/do` is the same skill under another name, and `/fix` runs it on a review's findings.
+argument-hint: "<issue> [<issue> ...] | <first>-<last> | next [N] | next batch | <text request>"
 disable-model-invocation: true
 ---
 
@@ -29,12 +29,14 @@ Either way, when a check fails, fix the cause. Never weaken, skip, or delete a t
 
 1. Parse `$ARGUMENTS`:
    - Issue numbers separated by spaces or commas, with or without `#`, inclusive ranges such as `350-360`, and issue URLs. Expand the ranges. This is list mode only when every token is one of these.
-   - `next N` (or `next` alone, which means `next 1`): pick the N most important open issues from the board, as described in **Picking the next N**. Only `next` alone or `next` followed by a number counts; `next steps for the auth page` is text.
+   - `next N` (or `next` alone, which means `next 1`): pick the N most important open issues from the board, as described in **Picking the next N**.
+   - `next batch` (`next chunk` means the same): pick a batch sized for one run, as described in **Picking a batch**.
+   - Only `next` alone, `next` followed by a number, or `next batch` or `next chunk` with nothing after it counts; `next steps for the auth page` and `next chunk of the auth work` are text.
    - Anything else is a text request: follow **Working a text request** instead of steps 2 to 4 below. An issue number inside the text (for example "like #356") is background to read, not work to do.
    - With no arguments, ask which issues to work.
 2. Fetch each one with `gh issue view <n> --json number,title,state,body,labels,comments`. Drop pull requests, closed issues, and numbers that don't exist, and list them in the report.
-3. Confirm each issue is still open in the code: `git log <branch> --oneline --grep "#<n>"` and a look at the code it names. If it's already fixed, comment with the commit that fixed it, close it, and drop it. Already fixed means every one of its `Done when` lines holds in the code, not that a related change landed. In `next N` mode, replace a dropped issue with the next one in rank, so the list still holds N.
-4. Order the list by issue number, unless one issue blocks another (`blocked by #N`, or a dependency the code shows). In `next N` mode, keep rank order instead, adjusted only for blockers.
+3. Confirm each issue is still open in the code: `git log <branch> --oneline --grep "#<n>"` and a look at the code it names. If it's already fixed, comment with the commit that fixed it, close it, and drop it. Already fixed means every one of its `Done when` lines holds in the code, not that a related change landed. In `next N` mode, replace a dropped issue with the next one in rank, so the list still holds N; in `next batch` mode, fill the freed points the same way.
+4. Order the list by issue number, unless one issue blocks another (`blocked by #N`, or a dependency the code shows). In `next N` and `next batch` modes, keep rank order instead, adjusted only for blockers.
 5. Stay on the integration branch in this checkout: no new branch and no worktree. Leave files that another session left uncommitted alone, and never stage them.
 
 ### Working a text request
@@ -88,6 +90,16 @@ If the repo documents its own ranking (a roadmap or priority rule in `CLAUDE.md`
 
 Show the ranked list with each issue's priority and one line on why it made the cut, as part of the plan message in step 2.
 
+### Picking a batch
+
+Rank the board as **Picking the next N** says, then take issues from the top until the batch holds 4 points:
+
+- **Points** come from each issue's `**Size band:**` line: Small is 1 and Medium is 2. An issue with no band gets the band its body supports, by the same scale: one focused change is Small, one run of 2 to 4 tasks is Medium.
+- **Large and Huge** aren't taken: one run can't hold them. Name each one the ranking reached in the plan as needing a split (`/issues #<n>` splits one).
+- **Stop at the first issue that doesn't fit** the points left, rather than skipping ahead to a smaller one, so the batch never jumps the rank order. The batch always holds at least one issue.
+
+In the plan message, give each issue its band and points, the batch's total, and one line on where it stopped and why (for example "stopped before #44: Medium, and 1 point was left"). Size by scope only; never estimate hours. The batch always waits for the go-ahead in step 2, even when it holds one small issue, because you chose its scope.
+
 ## 2. Plan, then wait for one go-ahead
 
 For each issue, read the issue, the docs that cover its area (architecture notes, specs, UI patterns, ADRs, and the matching `.claude/rules/` file), and the code. Then write its plan:
@@ -98,7 +110,7 @@ For each issue, read the issue, the docs that cover its area (architecture notes
 
 **The issue is the contract.** The build is held to the issue's `Done when` lines: the plan gives each one its test, or the check that proves it where no test can, whether or not the issue names one. The issue's non-goals and recorded decisions are settled; don't reopen them, and stop if the code shows one can't hold. Where the issue leaves a choice to you (an edge with no stated behaviour, two sections that disagree, a line that already holds), the plan names the choice and how you'll settle it, so the owner can correct it while you build; when only the owner can settle it, it's a question. An issue with unanswered **Open questions** isn't ready to build: ask them.
 
-With one small issue, state the one-line plan and start building. A text request never waits for a go-ahead; see **Working a text request**. Otherwise put every plan in one message, in build order. Note where two issues touch the same code, and ask any question only the owner can answer. Then end your turn and wait. The owner approves, edits, or drops items, and that one go-ahead covers the whole list.
+With one small issue, unless `next batch` chose it, state the one-line plan and start building. A text request never waits for a go-ahead; see **Working a text request**. Otherwise put every plan in one message, in build order. Note where two issues touch the same code, and ask any question only the owner can answer. Then end your turn and wait. The owner approves, edits, or drops items, and that one go-ahead covers the whole list.
 
 ## 3. Build each issue in order
 

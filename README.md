@@ -31,11 +31,13 @@ Building in one session, which already holds the context, and reviewing once at 
 /orc 123 125 130         # a list
 /orc 350-360             # a range
 /orc next 10             # the 10 most important open issues on the board
+/orc next batch          # a batch sized for one run, picked from the top of the board
 /orc add a CSV export to the reports page
 ```
 
 - **Issues, lists, and ranges.** Give it issue numbers, separated by spaces or commas, with or without `#`, inclusive ranges, or issue URLs. Orc fetches each one, drops pull requests, closed issues, and numbers that don't exist, and checks the code to confirm each issue isn't already fixed. An issue that is already fixed gets a comment naming the commit, and orc closes it.
 - **`next N`.** Orc ranks the open board itself and takes the top N. It follows the ranking rule your repo documents, if it has one. Otherwise it puts urgent and security issues first, then works by priority label and milestone, then bugs, then issues that unblock others, then the oldest. It skips issues another session has claimed and issues blocked by open work, and it takes an epic's open children instead of the epic.
+- **`next batch`.** When you don't want to pick a number, orc picks how much. It ranks the board the same way, then takes issues from the top until the batch is full: a Small issue counts 1 point, a Medium one 2, and a batch holds 4. It stops at the first issue that doesn't fit rather than skipping ahead, leaves Large and Huge issues out and names them for a split, and shows each issue's size before waiting for your go-ahead. `next chunk` works too.
 - **A plain-text request.** Orc treats your text as the issue. It checks that the work isn't already tracked or done, writes a brief with a scope and testable acceptance criteria to the session scratchpad, and splits the text into separate items when it holds several changes. It files nothing unless you tell it to (for example, "file it"). Text that refers to this conversation, such as `warnings and nits` right after a review, is scoped to exactly those items.
 
 `/do` takes the same arguments and runs the same skill.
