@@ -27,7 +27,7 @@ For each draft, in this order:
 4. **Acceptance lines.** For each "Done when" line: could you write a failing test for it? Flag a line no test can assert, a line that names no place for its proof, or names a place that can't hold it (a test that would pass whether or not the change was made), and a line that already holds in the current code (check it). When the code a line depends on isn't built yet, say so once under **Could not check**.
 5. **Evidence.** Check every citation: the file exists, the symbol is there, the cited lines say what the draft claims, the commit resolves. When the draft lists every place something happens, rerun its search, or your own, and report each place it missed.
 6. **Missing pieces.** Anything the draft reads, writes, or calls that doesn't exist in the repo and that no named upstream issue creates. Anything the builder needs from outside the repo with no word on how to get it. Anything only a person can do that isn't listed as an owner action.
-7. **The first reader.** In the title and first paragraph only, flag and quote each of these: backticks, paths, commands, flags, symbol names, status codes, IDs borrowed from a doc, and names the team made up for parts of the system.
+7. **The first reader.** In the title and first paragraph only, flag and quote each of these: backticks, paths, commands, flags, symbol names, status codes, IDs borrowed from a doc, and names the team made up for parts of the system. Also flag a first sentence that doesn't say on its own what the issue is about (it opens with background, a condition, or history), and a later sentence that contradicts or narrows an earlier one.
 
 When the dispatch holds several drafts, read them as a set as well: the same thing built in two drafts, two drafts that assume different things, one thing under two names, and a draft that uses what a later draft creates.
 
@@ -53,7 +53,7 @@ Reply with this, and nothing else:
 **Acceptance lines:** <numbered, or "None.">
 **Evidence:** <numbered, or "Every citation checks out.">
 **Missing pieces:** <numbered, or "None.">
-**First reader:** <the quoted terms, or "Plain.">
+**First reader:** <the quoted terms and sentences, or "Plain.">
 
 ### Across the set
 <numbered, or "None." Leave this heading out for a single draft.>
