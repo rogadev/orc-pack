@@ -18,6 +18,25 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.9.0] - 2026-12-08
+
+**Summary.** `/orc` and `/do` take a new argument, `next batch`, for when you don't want to pick a number: it ranks the board the same way `next N` does, then takes issues from the top until the batch fits one run. A Small issue counts 1 point and a Medium one 2, and a batch holds 4. It stops at the first issue that doesn't fit, so it never skips ahead in rank order, and it leaves Large and Huge issues out, naming them for a split. The plan shows each issue's size band and points and always waits for the go-ahead. `next chunk` means the same. `next N` and plain `next` are unchanged. This release follows 2.8.0 ([release notes](https://github.com/rogadev/orc-pack/releases/tag/v2.8.0)), which changed how `/issues` writes an issue's first paragraph, on the same day.
+
+**Changed areas.**
+
+- **`skills/orc/SKILL.md`**, **1. Resolve the list**: step 1 parses `next batch` and `next chunk` (only with nothing after them; `next chunk of the auth work` stays a text request). Steps 3 and 4 treat `next batch` like `next N`: a dropped issue's points are refilled from the next in rank, and rank order is kept. A new **Picking a batch** section, after **Picking the next N**, holds the rules: points from each issue's `**Size band:**` line (or the band its body supports when it has none), a 4-point budget, Large and Huge left out and named for a split, a stop at the first issue that doesn't fit, at least one issue per batch, and no hour estimates. **2. Plan, then wait for one go-ahead**: a single small issue chosen by `next batch` still waits for the go-ahead. The `description` and `argument-hint` name `next batch`.
+- **`skills/do/SKILL.md`**: the `description` and `argument-hint` name `next batch`. The workflow still lives in `skills/orc/SKILL.md`.
+- **`README.md`**, **Ways to run it**: an example line and a **`next batch`** bullet.
+- Every skill and agent file: `pack:` marker `orc-pack@2.9.0`.
+
+**Update steps.** Refresh the pack files above and move every `pack:` marker to `orc-pack@2.9.0` (`.claude-plugin/plugin.json` is 2.9.0). No new or removed files, and the review template stays at 6. An install coming from an older version also applies every section in between.
+
+**Breaking changes.** None. `next batch` and `next chunk` used to be read as text requests; they now pick a batch.
+
+**Files to read.** `skills/orc/SKILL.md` (**1. Resolve the list**, **Picking a batch**).
+
+---
+
 ## [2.8.0] - 2026-12-08
 
 **Summary.** `/issues` now writes an issue's first paragraph so each sentence goes one step deeper: what the issue is about, then why it matters, then how it happens or what it gives people in plain terms, then its limits. A board reader can stop after any sentence and still have a true picture, and a later sentence never corrects or narrows an earlier one. The `issue-auditor` cold read flags a summary that breaks this order, and `/triage`'s investigators check existing issues for it.
