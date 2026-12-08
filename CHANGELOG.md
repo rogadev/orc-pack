@@ -18,6 +18,25 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.8.0] - 2026-12-08
+
+**Summary.** `/issues` now writes an issue's first paragraph so each sentence goes one step deeper: what the issue is about, then why it matters, then how it happens or what it gives people in plain terms, then its limits. A board reader can stop after any sentence and still have a true picture, and a later sentence never corrects or narrows an earlier one. The `issue-auditor` cold read flags a summary that breaks this order, and `/triage`'s investigators check existing issues for it.
+
+**Changed areas.**
+
+- **`skills/issues/SKILL.md`**, **7. Write for a stranger**, the **Summary (plain language)** bullet: two to four short sentences, one idea each, in this order: **What** (the problem or the change, and who it affects when that's a particular group of users, in a sentence that stands alone), **Why** (what leaving it costs, and why now), **How, in plain terms** (optional), and **Limits** (optional). Every sentence stays as plain as the first. **9. Check it twice**, self-check 7, asks whether the first sentence alone says what the issue is about and each later one goes deeper without correcting an earlier one.
+- **`agents/issue-auditor.md`**, check 7, **The first reader**: also flags a first sentence that doesn't say on its own what the issue is about (it opens with background, a condition, or history), and a later sentence that contradicts or narrows an earlier one. The report's **First reader** line quotes those sentences as well as the terms.
+- **`skills/triage/references/investigate.md`**, check 5, **Accurate?**: the first paragraph's first sentence says on its own what the issue is about, with each later sentence going one step deeper. An existing issue that fails this gets a rewrite proposal.
+- Every skill and agent file: `pack:` marker `orc-pack@2.8.0`.
+
+**Update steps.** Refresh the pack files above and move every `pack:` marker to `orc-pack@2.8.0` (`.claude-plugin/plugin.json` is 2.8.0). No new or removed files, and the review template stays at 6. An install coming from an older version also applies every section in between.
+
+**Breaking changes.** None. Behavior change: issues filed or rewritten by `/issues` open with a summary in the order above, and `/triage` may propose rewriting existing issues whose first paragraph doesn't follow it.
+
+**Files to read.** `skills/issues/SKILL.md` (**7. Write for a stranger**, the **Summary (plain language)** bullet; **9. Check it twice**, item 7), `agents/issue-auditor.md` (check 7).
+
+---
+
 ## [2.7.1] - 2026-12-07
 
 **Summary.** A patch to 2.7.0 ([release notes](https://github.com/rogadev/orc-pack/releases/tag/v2.7.0)), which made `/orc-review` route every item and `/fix` carry out its decisions. 2.7.0 sent every `remind` check whose paths changed to `/fix` as a **run** decision, and `/fix` ran it without checking the profile's **Never run** list, so a reminder for a check that deletes a local database, seeds and deletes rows, or spends money could run unattended. Now the review sends such a check to **Needs your attention** with the command, and `/fix` refuses a **run** decision on **Never run**, or one that would lose data, spend money, or need a person, from any report. The retro and triage scripts and the shipcheck smoke runner also pass ESLint's recommended rules and oxlint again, so a repo whose linter covers `.claude/` no longer fails on them.

@@ -1,6 +1,6 @@
 ---
 name: issues
-pack: orc-pack@2.7.1
+pack: orc-pack@2.8.0
 description: Keeps a GitHub board true. Turns a rough idea, a bug, or a change of plan into sized issues (one, several, or an epic) that a fresh agent could build with zero prior context, or updates the issues that already cover it, after reading the whole board and the code and asking about anything that would change what gets built. Use whenever the user says "/issues", "/newissue", "file an issue", "make this an issue", "open a GitHub issue", "write this up as an issue", "track this", "update that issue", "rewrite that issue", "split this issue", or okays filing an issue you surfaced. Do NOT invoke for an issue the user has not asked for or approved; surface the idea and ask first.
 argument-hint: "<idea, bug, or change of plan> | #<n> <what to change> | (empty: what this conversation just covered)"
 model: claude-opus-5-5
@@ -187,7 +187,14 @@ Zero conversation context:
 
 **Required content.** Headings adapt to type (a bug leads with what breaks and how to reproduce it, a feature with the need, a chore with what has built up and why now). Drop a section rather than pad it, but if you're dropping "Evidence" or "Done when", you haven't investigated enough. Every aspect from step 6 that applies lands somewhere below: as an approach line, an edge case, a "Done when" line, a non-goal, or an owner action.
 
-- **Summary (plain language):** the _first_ paragraph of the body, with no heading above it, so the board reader always finds it in the same place. Two to four sentences a project manager with no engineering background could repeat to a customer: what is wrong or wanted, who it affects, and why it matters now. No paths, symbols, status codes, or jargon; those begin in the next section. For a bug, give the effect and the stakes in ordinary terms, not the mechanism.
+- **Summary (plain language):** the _first_ paragraph of the body, with no heading above it, so the board reader always finds it in the same place. Two to four short sentences, one idea each, that a project manager with no engineering background could repeat to a customer. Each goes one step deeper, so a reader can stop after any of them with a true picture:
+  1. **What:** the problem or the change, and who it affects when that's a particular group of users, in a sentence that stands alone.
+  2. **Why:** what leaving it costs, and why now.
+  3. **How, in plain terms** (when it helps): for a bug, when it happens; for a feature, what people can do once it's done.
+  4. **Limits** (when they matter): what it doesn't touch, or what it waits on.
+
+  A later sentence adds detail and never corrects or narrows an earlier one. The last sentence is as plain as the first: no paths, symbols, status codes, or jargon; those begin in the next section. For a bug, give the effect and the stakes in ordinary terms, not the mechanism.
+
 - **Size band:** its own line directly after the summary, on every issue except an epic: `**Size band:** <Small|Medium|Large|Huge> (<one clause naming the scope>)`, for example `**Size band:** Medium (two endpoints and their tests, one run)`. The clause names scope, never hours. Keep this exact format; tools that read issue text rely on it.
 - **What:** the concrete situation in full technical detail. This is where the symbols and paths begin. No hedging.
 - **Why it matters:** the consequences, numbered by severity when there's more than one.
@@ -239,7 +246,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 4. No "TBD", empty section, or placeholder waiting on the user? No sentence that leaves the builder a choice: "X or Y" with nobody named to choose, "as appropriate", "if needed", "and so on", "should probably"?
 5. Every aspect from step 6 that applies is in the body, and nothing the builder must decide is missing from "Decisions and assumptions"? Every section describes the same build: the approach, the edge cases, and "Done when" agree, and after an edit no section still says the old thing?
 6. "Scope and non-goals" actually bounded, every integration marked real or mocked, every owner action named, and every "Done when" line something a test can assert?
-7. Title type-tagged and a specific claim, and title and first paragraph plain enough for a project manager with no technical background?
+7. Title type-tagged and a specific claim, and title and first paragraph plain enough for a project manager with no technical background? Does the first sentence alone say what the issue is about, and does each sentence after it go one step deeper without correcting an earlier one?
 8. Shape: one issue, or did a second issue or an epic get smuggled in? No non-epic issue Large or Huge?
 9. Type label agrees with the title tag; priority obvious or absent; size band line present on every issue except an epic, and any size label or field value agrees with it?
 10. An epic's task list shows each child's band and a roll-up; blocked-by, blocks, and parent links are in the body and set as native links?
