@@ -84,7 +84,13 @@ A bullet that starts with `Blocker:` or `Warning:` fixes the severity of a findi
 
 ## Report destination
 
-<Optional. A gitignored folder the report is copied to, for example `tmp/reviews/`, and a command that records each review, for example a ledger script. Delete the section to keep the report in the scratch folder only.>
+Save each report to `tmp/reviews/`, then record the review with the command below. The review fills in the angle brackets each time it runs, so they stay as they are here.
+
+```bash
+node .claude/skills/deep-review/scripts/ledger.mjs --from <merge base> --to <end sha> --verdict <ready|fixes|not-ready|incomplete> --blockers <n> --warnings <n> --nits <n> --report <saved report>
+```
+
+**Ready to merge** is `ready`, **Ready after small fixes** is `fixes`, **Not ready** is `not-ready`, and **Review incomplete** is `incomplete`.
 
 ## Declined template changes
 

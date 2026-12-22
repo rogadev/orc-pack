@@ -32,7 +32,7 @@ orc-pack/
 │   │   └── SKILL.md        ← /fix, which runs ../orc/SKILL.md on a review's findings
 │   ├── orc-review/
 │   │   ├── SKILL.md
-│   │   └── references/     ← profile-template.md (the project profile /orc-review init fills in), lane-template.md (the repo-lane contract), setup.md (the init, update, and dismiss steps), and template-changes.md (the review template's version and its changes)
+│   │   └── references/     ← profile-template.md (the project profile /orc-review init fills in), lane-template.md (the repo-lane contract), setup.md (the init, update, and dismiss steps), template-changes.md (the review template's version and its changes), and ledger.mjs (the optional record of finished reviews, which init copies into the project's profile folder)
 │   ├── issues/
 │   │   └── SKILL.md        ← /issues (named /newissue before 2.5.0)
 │   ├── retro/

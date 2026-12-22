@@ -15,7 +15,7 @@ name: Pack integrity
 #   4. Every agent and reference file named under skills/ exists, and /orc-review
 #      names every standard and playbook that ships.
 #   5. The review template's current number has its own section.
-#   6. Every shipped script parses.
+#   6. Every shipped script parses, and the review ledger's tests pass.
 #
 # Failures are hard: this is cheap to fix locally and expensive to ship.
 
@@ -155,6 +155,9 @@ jobs:
           print("\n".join(errors) or f"Pack integrity OK (version {version}, {len(skills)} skills, {len(agents)} agents).")
           sys.exit(bool(errors))
           PY
+
+      - name: Test the review ledger
+        run: node --test .github/tests/review-ledger.test.mjs
 
       # A reminder, never a failure: a change to the review template on its way
       # to main should either bump the review template number in

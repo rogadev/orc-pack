@@ -1,6 +1,6 @@
 # Review template changes
 
-**Current review template: 8.**
+**Current review template: 9.**
 
 The review template is `profile-template.md` and `lane-template.md` together: the shape of a project's profile and of its repo lanes. Its number moves only when a change would make an existing profile or lane read differently or miss something, which is rare; pack releases that change anything else leave it alone. It is not the pack version.
 
@@ -72,3 +72,11 @@ A profile left as it is still works, and so does a lane, because the brief's lin
 A profile left as it is still works: an entry that repeats the rule, or names a pack path that no longer exists, does nothing.
 
 - **8.1 Pack files in Ignore:** in the profile's **Ignore** section, delete every entry for orc-pack's own files (its skill directories, its agent files, and `.claude/orc-pack.provenance.md`), with any sentence about keeping that list up to date, such as "When an update adds a skill or agent, add it here too". Keep every other entry, a repo lane, the profile, and `.claude/agent-memory/` included. When an entry's glob covers pack files and project files together, such as `.claude/**`, keep it and name it in the report.
+
+## Template 9 (orc-review 2.11.0)
+
+**Summary:** an optional record of each finished review, so a status display can tell whether unreleased work has been reviewed.
+
+A profile left as it is still works, and keeps no record.
+
+- **9.1 Review ledger:** offer to keep a record of finished reviews, as the **Review ledger** paragraph of `setup.md`'s **Init** does. On a yes, carry out that paragraph: copy the script, write the **Report destination** section from the current `profile-template.md`, and add the ignore lines. A report folder the profile already names stays; the ledger is always `tmp/reviews/ledger.jsonl`. A script already at `.claude/skills/deep-review/scripts/ledger.mjs`, and the command that runs it, are replaced, because an older script records whatever `HEAD` is rather than the range that was reviewed. A ledger file that already exists stays. On a no, change none of these.
