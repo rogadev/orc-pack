@@ -1,6 +1,6 @@
 # Review template changes
 
-**Current review template: 6.**
+**Current review template: 7.**
 
 The review template is `profile-template.md` and `lane-template.md` together: the shape of a project's profile and of its repo lanes. Its number moves only when a change would make an existing profile or lane read differently or miss something, which is rare; pack releases that change anything else leave it alone. It is not the pack version.
 
@@ -56,3 +56,11 @@ A profile left as it is still works: the review reads a line that sends an item 
 
 - **6.1 Remind checks:** replace the `remind` wording in the **Checks** paragraph with the current `profile-template.md` sentence: the review never runs a `remind` check, and `/fix` runs it after its fixes when the condition's paths change. Keep the rest of the paragraph.
 - **6.2 Report sections:** find each line in the profile, its references, its repo lanes, and its **After verification** agent that sends an item to a report section, most often **Needs your attention**: an `Advisor note:`, a check that did not run cleanly, a lane edited this session. Rewrite each to say what the item is and leave out the section; an `Advisor note:` that disputes a finding is one the review settles. Report each line changed.
+
+## Template 7 (orc-review 2.10.0)
+
+**Summary:** a repo lane with a shell gets the profile's **Never run** list in its brief.
+
+A profile left as it is still works, and so does a lane, because the brief's line explains itself.
+
+- **7.1 Never run line:** in each repo lane whose tools include `Bash`, add `Never run` (commands you never run) to **Your brief**, as the current `lane-template.md` has it. A lane without `Bash` needs nothing.
