@@ -32,7 +32,7 @@ Only when the project has neither `skills/orc/SKILL.md` nor `skills/orc-review/S
 Determine:
 
 - **Installed version** and **install root** (the `.claude/` or `~/.claude/` directory holding `skills/` and `agents/`).
-- **Source repo** — the GitHub `owner/repo` recorded in provenance; default `rogadev/orc-pack`.
+- **Source repo** — the GitHub `owner/repo` recorded in provenance; default `rogadev/orc-pack`. An update installs that repo's prompts and runs its scripts, so check it first: it must match `^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`, or stop. When it isn't `rogadev/orc-pack`, tell the user which repo the file names, that updating runs that repo's code, and ask before you fetch anything; unattended, stop.
 - **Install kind** — if neither location has a copied `skills/orc/SKILL.md` (or, for a review-suite install, `skills/orc-review/SKILL.md`), this is not a copied install. Say so; if the plugin is installed, tell the user to run `/plugin update orc-pack@orc-pack`. Stop.
 - **Local shape** — which pack files exist, and whether provenance is present. An old install may predate provenance or agents added later; a missing file is expected, not an error.
 
@@ -80,16 +80,19 @@ Dispatch `orc-updater` **without a `model` parameter**, so its frontmatter's exa
 
 ### 6. Verify convergence
 
-The update passes only when the install matches the target kit. Run the check yourself, never take the updater's word for it: `node "<kit>/skills/update-orc/references/check-install.mjs" "<kit>" "<install root>"`, with `--allow` for each documented local edit and `--declined` for each piece provenance's `Declined:` line names. It must print `RESULT: PASS`. It covers:
+The update passes only when the install matches the target kit. Run the check yourself, never take the updater's word for it: `node "<kit>/skills/update-orc/references/check-install.mjs" "<kit>" "<install root>"`, with `--allow` for each documented local edit and `--declined` for each piece provenance's `Declined:` line names. It must print `RESULT: PASS`. It checks the first, second, and third of these; check the rest yourself:
 
 - Every file under the fetched kit's `skills/` and `agents/` exists in the install with the same content, **except** files with a documented, intentional repo-local edit (which must be listed) and pieces the user declined.
-- Every refreshed skill and agent file's `pack:` marker equals the target version, and every frontmatter block still parses (`name` and `description`). Reference files carry no marker; they pass when their content matches the kit's.
-- No file the target kit dropped remains in the install.
+- Every refreshed skill and agent file's `pack:` marker equals the target version. Reference files carry no marker; they pass when their content matches the kit's.
+- No file the target kit dropped remains, inside a pack skill's folder or with a pack marker. For a skill the pack has retired, check that its whole folder is gone, unmarked `references/` files included.
+- Each file passed with `--allow` still has frontmatter that parses, with its `name` and `description`.
 - Every agent the refreshed skills name resolves to a file under the install's `agents/`.
 - `.claude/orc-pack.provenance.md` records the target version, the date, the source, and every file overwritten, renamed, added, or removed.
-- Any third-party-tool re-vet named in the in-range **Update steps** ran.
+- The fallow re-vet below ran, or the report says why not.
 
 A file that differs outside that allowed list is a failure, not a nit — report it under `UPDATE FAILED`.
+
+**Re-vet fallow.** `UPDATE.md`'s fallow phase needs the `dependency-vetter` agent, which the updater can't dispatch, so do it here, in this session. When the project uses fallow and a newer version exists, or an in-range **Update steps** entry names a re-vet, dispatch `dependency-vetter` for that exact version. Install it as `INSTALL.md` says only on `PASS` and with the user's yes, and record the version and verdict in provenance. On anything else, keep the installed version and say so.
 
 ### 7. Report
 
