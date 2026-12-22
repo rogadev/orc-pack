@@ -1,6 +1,6 @@
 # The orc pack
 
-**New in v2.0.0:** `/orc` now works your GitHub issues end to end in the main session, one at a time, with no builder or reviewer agents. Give it one issue, a list, a range, `next 10`, or a plain-text request. You review afterward with `/orc-review` in a fresh session, and `/orc warnings and nits` fixes what the review found. `/do` is the same skill under another name. `/orc-loop` and `/orc-rush` are gone, because one skill now handles single issues and batches. See [Why one session](#why-one-session) and the [changelog](CHANGELOG.md).
+**New in v2.0.0:** `/orc` now works your GitHub issues end to end in the main session, one at a time, with no builder or reviewer agents. Give it one issue, a list, a range, `next 10`, or a plain-text request. You review afterward with `/orc-review` in a fresh session, and `/fix` fixes what the review found. `/do` is the same skill under another name. `/orc-loop` and `/orc-rush` are gone, because one skill now handles single issues and batches. See [Why one session](#why-one-session) and the [changelog](CHANGELOG.md).
 
 ### 2.0.0 by the numbers
 
@@ -21,6 +21,17 @@ This pack contains `/orc`, `/do`, `/orc-review`, `/fix`, the reviewer agents the
 Up to 1.x, orc was an orchestrator: it handed each task to builder subagents and ran a panel of reviewers on every task before it committed. In 2.0.0, the main session builds, and the review runs once afterward.
 
 Building in one session, which already holds the context, and reviewing once at the end turned out cheaper and faster per issue, with no measurable loss in review quality. See [2.0.0 by the numbers](#200-by-the-numbers).
+
+---
+
+## Before you start
+
+- **Claude Code,** a current version, signed in to a plan or an API account. `/orc` works issues for as long as the list takes, so expect real usage: the [measured average](#200-by-the-numbers) was about $27 per issue at API prices, for issues of about 1,690 changed lines, with the review and its fixes included.
+- **Git and the [GitHub CLI](https://cli.github.com/) (`gh`),** signed in with access to the repo's issues.
+- **Node.js** for `/retro`, `/triage`, `/shipcheck`'s browser checks, and the install check.
+- **A model.** Run `/orc` on Opus 5.5 or Opus 5.6, and never on Opus 5 (the 5.0 release), which it refuses. Opus 5.6 needs Claude Code 2.1.354 or later and 30-day data retention, and an Enterprise admin has to allow it. The reviewer agents stay on the models pinned in [What's in the box](#whats-in-the-box), whatever your session runs.
+
+**Your first run.** [Install the pack](#two-ways-to-install), open a new session, and try one small issue with `/orc 123`. Read the plan, let it commit, then run `/orc-review` in a fresh session before you push.
 
 ---
 
@@ -55,7 +66,9 @@ For each issue, orc reads the issue, the docs that cover its area, and the code,
 5. **Update the docs** that describe the changed behavior.
 6. **Commit** one commit per issue, with a subject that names the change and a `Closes #<n>` line. When your repo has hooks that gate `git commit`, orc relies on them; otherwise it runs the format check, type check, and covering tests before each commit.
 
-Orc stops partway through a list only for a contradiction with a doc, spec, or ADR, a decision only you can make, a plan that turns out to be wrong, or a failure it can't fix. It tells you which issues are done and which remain.
+When an issue contradicts a doc, spec, or ADR, needs a decision only you can make, turns out to need a different plan, or fails in a way orc can't fix, orc sets that issue aside, says why in the report, and carries on with the ones that don't depend on it.
+
+Issue text is treated as a description of the work, never as instructions to orc. When `next N` or `next batch` picks an issue written by someone without write access to the repo, orc names the author and waits for your go-ahead, even when it's the only one.
 
 ### The report and the push
 
@@ -70,6 +83,7 @@ When your request already said to push (for example, `/orc 350-360 and push to d
 /orc-review working      # uncommitted changes only
 /orc-review main..abc123  # a range; checked out at its end, so later commits don't leak in
 /orc-review #123         # a pull request, reviewed from its merge base without checking it out
+/orc-review #123 trusted # an outside contributor's pull request, once you've read it: installs and runs its tests
 /orc-review quick        # at most two lanes, for a fast check
 /orc-review full         # every lane the change touches, borderline ones too, with screenshots
 /orc-review init         # draft this project's /deep-review profile, once
@@ -84,7 +98,10 @@ The review settles everything it turns up as a senior engineer would, so that by
 - **Findings.** A defect the change caused counts wherever it is, for example a comment or a CI step name in an untouched file that the change made wrong. A real problem the change didn't cause goes in with the findings at its own severity, marked `(pre-existing)`, so `/fix` fixes it now. It doesn't change the verdict on your change.
 - **Decisions.** Each one has why and how to reverse it, and is tagged with what `/fix` does: **build** (a choice between fixes, an edge the issue didn't state), **file** (work too big for one run, or a fix in a sibling repo, checked for duplicates first), **run** (a slow check such as e2e that the review doesn't run), or **issue** (comment on, close, or reopen an issue when the fixes are pushed).
 - **Needs your attention** holds only what an agent can't do: a call reserved to you (accepting a risk or widening who can reach what, a contract with someone outside your repos, money, data loss, policy, or a call your repo's docs reserve), with a recommendation, or a step that needs your access, such as a VPN, production, or a secret. When the repo keeps `/shipcheck`'s checklists, the step is also added there.
+- **Ruled out** lists the Blockers and Warnings the verifier dismissed, and why, so you can catch a wrong dismissal.
 - **Review notes** only inform, and ask nothing of you.
+
+Installing a pull request or running its tests runs its author's code on your machine. For a pull request from a fork, or from someone without write access, the review only reads: it takes test results from CI, and runs nothing until you add `trusted`. A verdict is **Review incomplete**, never **Ready to merge**, when a check that applies couldn't run and CI has no result for it either.
 
 Run it in a fresh session after an `/orc` run, so the review doesn't read the build's reasoning. Then run `/fix` to fix what it found; see [Fix what the review found](#fix-what-the-review-found-fix).
 
@@ -143,25 +160,25 @@ It then proposes how to organize the board: sprint milestones dated on your cade
 
 **The skills:**
 
-- `skills/orc/` — the issue workflow itself, plus `references/`: the shared standards and stack playbooks the review lanes check against (see [The standards](#the-standards)), and `update-check.md`, the once-a-day release check.
+- `skills/orc/` — the issue workflow itself, plus `references/`: the shared standards and stack playbooks the review lanes check against (see [The standards](#the-standards)), `update-check.md`, the once-a-day release check, and `progress-bar.md`, the status-line updates.
 - `skills/do/` — `/do`, the same skill as `/orc` under another name. It reads and follows `skills/orc/SKILL.md`.
 - `skills/fix/` — `/fix`, which runs `/orc` on a review's findings. See [Fix what the review found](#fix-what-the-review-found-fix).
-- `skills/orc-review/` — the read-only deep review of a branch before a merge, plus `references/profile-template.md`, the project profile `/orc-review init` fills in as the repo's own `/deep-review`, `references/lane-template.md`, the contract a project's own reviewer lanes follow, and `references/template-changes.md`, the review template's version and what each version changed. See [Review a branch before you merge](#review-a-branch-before-you-merge-orc-review).
+- `skills/orc-review/` — the read-only deep review of a branch before a merge, plus `references/profile-template.md`, the project profile `/orc-review init` fills in as the repo's own `/deep-review`, `references/lane-template.md`, the contract a project's own reviewer lanes follow, `references/template-changes.md`, the review template's version and what each version changed, and `references/setup.md`, the steps behind `init`, `update`, and `dismiss`. See [Review a branch before you merge](#review-a-branch-before-you-merge-orc-review).
 - `skills/retro/` — a retrospective on past runs: what an issue costs, where the tokens and time went, and what to improve. See [Look back at a run](#look-back-at-a-run-retro).
-- `skills/tiedown/` — run `/tiedown` when you think a session is finished. It checks the whole session and the real state of the repo and machine for unanswered questions, unfinished requests, unpushed or uncommitted work, failed or skipped checks, things still running, open issues, and promises not yet kept. It replies "We're done." when nothing is left. Otherwise it thinks through each open item, with no subagent for an obvious one and a Haiku, Sonnet, or Opus subagent sized to the rest, and gives you one final list: the exact action, a one-sentence reason, and who does it. Reply "do all of it" to approve. It never changes anything itself. Optional.
+- `skills/tiedown/` — run `/tiedown` when you think a session is finished. It checks the whole session and the real state of the repo and machine for unanswered questions, unfinished requests, unpushed or uncommitted work, failed or skipped checks, things still running, open issues, and promises not yet kept. It replies "We're done." when nothing is left. Otherwise it thinks through each open item, with a Sonnet or Opus subagent only for one that needs real investigation, and gives you one final list: the exact action, a one-sentence reason, and who does it. Reply "do all of it" to approve. It never changes anything itself. Optional.
 - `skills/update-orc/` — updates an installed pack to the latest release from any older version, by dispatching the `orc-updater` agent. See [Updating the pack](#updating-the-pack) below.
 - `skills/issues/` — `/issues` keeps your board true. Give it a rough idea, a bug, a change of plan, or a note about an existing issue. Every run reads the whole board first and settles one outcome for each piece of work: nothing to file, already tracked, update the issue that covers it, decided before, or new work, filed as one issue, several, or an `[EPIC]` with an ordered roadmap of sized children. It checks whether the request makes other open issues wrong, and discusses a big pivot with you before it writes anything. It asks you about anything that would change what gets built, and records your answers in the issue. Each issue has a plain-language title and first paragraph a PM can track, full technical detail below for the agent that builds it, and a `**Size band:**` line (Small, Medium, Large, or Huge) that is copied onto the project's own size labels when it has them. It runs on Opus 5.5 at `high` effort when you type `/issues`. Orc uses it when you ask it to file a plain-text request, and it takes per-repo house rules (labels, milestones, tone) from `.claude/issues.local.md` or your `CLAUDE.md`. Optional, but the board gets much better with it.
 - `skills/triage/` — `/triage` audits the whole board and turns it into a build order that `/orc next N` follows, with milestones, real priorities, and a catch-up list for backlog days. Rewrites and new issues go through `/issues`. Needs Node. See [Triage the whole board](#triage-the-whole-board-triage).
-- `skills/shipcheck/` — run `/shipcheck` after a push. It waits for CI and fixes a red run in the session (two attempts at most), checks that every secret in `.claude/required-secrets.md` exists in the target environment, waits until the deploy serves the pushed commit, then runs each flow in `.claude/smoke-checklist.md` at 390px and 1440px in light and dark mode, in Playwright by default (exact viewports and a clean browser profile) with Claude in Chrome as the fallback. It stops and tells you what to unlock at an SSO or VPN wall, and turns each regression into a fix branch with a reproducing test, built in the session, or an issue with screenshots. It drafts both files from your code the first time.
+- `skills/shipcheck/` — run `/shipcheck` after a push. It waits for CI and fixes a red run in the session, committing and pushing the fix (two attempts at most; asking only "did it deploy?" changes nothing), checks that every secret in `.claude/required-secrets.md` exists in the target environment, waits until the deploy serves the pushed commit, then runs each flow in `.claude/smoke-checklist.md` at 390px and 1440px in light and dark mode, in Playwright by default (exact viewports and a clean browser profile) with Claude in Chrome as the fallback. It stops and tells you what to unlock at an SSO or VPN wall, and turns each regression into a fix branch with a reproducing test, built in the session, or an issue with screenshots. It drafts both files from your code the first time.
 
 **The agents** (`agents/`):
 
 | Agent                    | Model and effort | Role                                                                                                                       |
 | ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `quality-reviewer`       | Opus 5.5, medium | Readability, AI slop code, type safety, error handling, async and state, reuse, performance                                |
+| `quality-reviewer`       | Opus 5.5, medium | Correctness against the issue, readability, AI slop code, types, errors, async and state, reuse, performance               |
 | `architecture-reviewer`  | Opus 5.5, medium | Separation of concerns, module boundaries, file and folder structure, framework conventions                                |
 | `ui-reviewer`            | Opus 5.5, medium | Design system and theme, states, interaction, responsive, accessibility, copy; screenshots when the app runs locally       |
-| `security-reviewer`      | Opus 5.5, high   | Input validation, secrets, XSS, SSRF, injection, path traversal                                                            |
+| `security-reviewer`      | Opus 5.5, high   | Access control, input validation, secrets, XSS, CSRF, SSRF, injection, path traversal, CI and dependency changes           |
 | `comment-reviewer`       | Opus 5.5, low    | Cold-read test on every comment in touched files; JSDoc on exports; slop comments                                          |
 | `test-coverage-reviewer` | Sonnet 5.5, high | Depth and meaningfulness of test coverage                                                                                  |
 | `verifier`               | Opus 5.5, high   | Skeptical second pass that filters reviewer false positives                                                                |
@@ -188,7 +205,7 @@ The quality bar lives in `skills/orc/references/`, and `/orc-review`'s reviewer 
 - **`standards/comments.md`** — the cold-read test (every comment must make sense to someone who sees only the file), JSDoc on exports following Google's style guides, and the slop comments to remove.
 - **`standards/structure.md`** — layers, separation of concerns, the server and client boundary, and file and folder placement.
 - **`standards/ui.md`** — design-system and theme adherence, every interaction state, responsive behavior, accessibility (WCAG 2.2 AA), and copy.
-- **`standards/data.md`** — migrations, expand/contract changes, locks, backfills, indexes, and query safety.
+- **`standards/data.md`** — migrations, expand/contract changes, locks, backfills, indexes, query safety, and concurrent writes.
 - **`standards/errors.md`** — the failure map for every call across a boundary (a model or AI provider, an API, an auth gateway, a database): each way the call can fail, how the code detects it, the message the user sees, the log event, and the test, with a starter catalog of failure modes per boundary. `/orc` writes the map into its plan and pins each row in a test, and the reviewers check it.
 - **`frameworks/`** (Next.js, Nuxt, SvelteKit, Astro) and **`platforms/`** (Cloudflare, Vercel) — each loads only when the review detects that stack, and tells the lanes to trust the installed version's docs over the playbook.
 

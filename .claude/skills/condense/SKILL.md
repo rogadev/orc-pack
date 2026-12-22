@@ -33,14 +33,14 @@ A token costs more each time its file is loaded, so work in this order and spend
 
 1. `description:` frontmatter, loaded into every session of every repo with the pack installed.
 2. `skills/orc/SKILL.md`, loaded on every `/orc` run.
-3. Agent bodies, loaded once per dispatch. Reviewers and builders run on most tasks.
+3. Agent bodies, loaded once per dispatch. The reviewers and the verifier run on most reviews.
 4. Reference files, loaded only when orc detects that stack or needs that standard.
 
 ## The rubric
 
 **Cut:**
 
-- **Repetition.** A rule stated twice in one file, or copied into an agent when `skills/orc/references/builder-contract.md` or a standards file already says it. Keep the copy in the shared file and point to it if the reader needs the pointer.
+- **Repetition.** A rule stated twice in one file, or copied into an agent when a standards file under `skills/orc/references/` or the skill that dispatches it already says it. Keep the copy in the shared file and point to it if the reader needs the pointer.
 - **Rules that change nothing.** Sentences describing what the model does anyway, or restating the heading above them.
 - **Padding.** "In order to", "it is important to note that", "make sure that you", "basically", stacked hedges, and introductions that announce what the next section says.
 - **Redundant examples.** An example that only repeats its rule. Keep examples that show an edge case or a format.
@@ -66,7 +66,7 @@ Record each file's word count (`wc -w`) and character count (`wc -m`), and estim
 
 ### 2. Inventory, rewrite, and verify each file
 
-Dispatch one `general-purpose` agent per file with `model: "opus"`, in parallel. Give each agent the file path, this skill's path (`.claude/skills/condense/SKILL.md`) for the rubric, and the paths of the shared files its content may duplicate (`builder-contract.md` for builders, the standards files it reads). Each agent:
+Dispatch one `general-purpose` agent per file with `model: "opus"`, in parallel. Give each agent the file path, this skill's path (`.claude/skills/condense/SKILL.md`) for the rubric, and the paths of the shared files its content may duplicate (the standards files it reads, and the skill that dispatches it). Each agent:
 
 1. **Inventories before editing.** Writes to the scratchpad a numbered list of every obligation in the file: each instruction, constraint with its strength word, threshold, exact string, output format, and stated reason.
 2. **Rewrites** the file in place under the rubric.
@@ -90,7 +90,7 @@ The rewrite can break a link between files. For every changed file, confirm that
 - Every heading another file names (`grep` the pack for the heading text) still exists word for word.
 - Every path the file mentions still resolves.
 - Every agent name a skill dispatches still exists under `agents/`, and every reference file `skills/orc/SKILL.md` names still exists under `skills/orc/references/`. These are the checks `.github/workflows/pack-integrity.yml` runs in CI.
-- The **Standards** list in `skills/orc/SKILL.md` still matches which agent reads which standard.
+- The **Standards** paragraph in `skills/orc-review/SKILL.md` still matches which agent reads which standard.
 - No text still calls a converted table a table: `grep` the pack for "table" near the converted section's name.
 - Every `pack:` marker is unchanged.
 
@@ -105,7 +105,7 @@ The rewrite can break a link between files. For every changed file, confirm that
 End with:
 
 - **Files condensed:** a table of file, words before and after, estimated tokens before and after, and percent saved, with a total row.
-- **Biggest cuts:** the largest removals by category, one line each, for example "removed the scope rules repeated from `builder-contract.md` in four builders".
+- **Biggest cuts:** the largest removals by category, one line each, for example "removed the severity rules repeated from `comments.md` in `comment-reviewer`".
 - **Kept on purpose:** text that looked cuttable but stayed, and why.
 - **Restored:** obligations the verifier caught and how each was fixed.
 - **Already tight:** files left unchanged because their saving fell below its minimum.

@@ -22,6 +22,7 @@ orc-pack/
 │   │   ├── SKILL.md
 │   │   └── references/     ← the standards and playbooks /orc-review's lanes check against, and the release check
 │   │       ├── update-check.md
+│   │       ├── progress-bar.md
 │   │       ├── standards/  (code, comments, structure, ui, data, errors)
 │   │       ├── frameworks/ (next, nuxt, sveltekit, astro)
 │   │       └── platforms/  (cloudflare, vercel)
@@ -31,7 +32,7 @@ orc-pack/
 │   │   └── SKILL.md        ← /fix, which runs ../orc/SKILL.md on a review's findings
 │   ├── orc-review/
 │   │   ├── SKILL.md
-│   │   └── references/     ← profile-template.md (the project profile /orc-review init fills in), lane-template.md (the repo-lane contract), and template-changes.md (the review template's version and its changes)
+│   │   └── references/     ← profile-template.md (the project profile /orc-review init fills in), lane-template.md (the repo-lane contract), setup.md (the init, update, and dismiss steps), and template-changes.md (the review template's version and its changes)
 │   ├── issues/
 │   │   └── SKILL.md        ← /issues (named /newissue before 2.5.0)
 │   ├── retro/
@@ -145,7 +146,7 @@ Then, for every destination path, check whether a file already exists. **Never b
 
 - **No file there** → copy it in. Done.
 - **`pack: orc-pack@<version>` present** → an earlier install of this pack. Overwrite with the kit version, then re-apply any repo-specific edits made since (the repo's git history for that file shows them), and record each such file in provenance so Phase 5 passes it with `--allow`.
-- **No `pack:` marker, under the `references/` directory of a pack skill (`orc`, `orc-review`, `retro`, `shipcheck`, or `update-orc`)** → pack-owned. The reference files carry no marker but belong to the pack whenever the skill's own `SKILL.md` carries one: overwrite them from the kit, re-apply any repo-local edits the repo's git history shows, and remove any the kit no longer ships. Never treat them as repo-owned.
+- **No `pack:` marker, under the `references/` directory of a pack skill (`orc`, `orc-review`, `retro`, `shipcheck`, `triage`, or `update-orc`)** → pack-owned. The reference files carry no marker but belong to the pack whenever the skill's own `SKILL.md` carries one: overwrite them from the kit, re-apply any repo-local edits the repo's git history shows, and remove any the kit no longer ships. Never treat them as repo-owned.
 - **No `pack:` marker at any other pack name** (a skill such as `do` or `tiedown`, or an agent such as `security-reviewer` or `verifier`) → the repo's own version of a pack file. Back it up where a reboot won't clear it: git history is enough for a committed file; otherwise copy it to `~/.claude/orc-pack-backups/<repo name>/<yyyy-mm-dd>/<its path>`. Read it for what is specific to this project (paths, stack and package rules, the trust boundary, conventions, known non-issues), install the kit's file, and put those facts where project knowledge lives: an old reviewer's facts go into the review profile (`/orc-review init` converts them; tell the user to run it), a specialist check becomes a repo lane under its own name, and anything else goes into `CLAUDE.md` after asking. Report each replacement and where its facts went. A personal skill of the same name in `~/.claude/skills/` is not a repo file and never a conflict.
 - **A skill is its whole directory, not just `SKILL.md`.** When replacing one, decide the fate of every file in the destination directory: remove support files the new version doesn't reference — they're orphans — and say so in the report.
 
@@ -181,7 +182,7 @@ Fallow is a standard under-the-hood tool, not an opt-in. The `fallow` agent shel
 **Do not install it without vetting first.** The policy is **install-latest-after-vet**: get the newest version so users get current fixes, but only after it passes the security vet. A package can change upstream at any time, so the vet is the gate — not a one-time pin.
 
 1. **Fallow.** Resolve latest (`npm view fallow version`) and dispatch the `dependency-vetter` agent against that exact version. It inspects the version without executing it and returns PASS / NEEDS-REVIEW / REJECT.
-   - **PASS** → install it vetted: `npm install -g fallow@<vetted-version>`, or, on a JS/TS project, the repo's own package manager as a **dev dependency** pinned to `<vetted-version>`.
+   - **PASS** → install it vetted, without running install scripts. On a JS/TS project, add it with the repo's own package manager as a **dev dependency** pinned to `<vetted-version>`, with scripts off (`--ignore-scripts` for npm and pnpm). A global install, `npm install -g --ignore-scripts fallow@<vetted-version>`, changes the user's machine outside this repo, so ask first, and skip it in an unattended run.
    - **NEEDS-REVIEW or REJECT** → do not install it; leave `agents/fallow.md` inert (it self-skips) and report the verdict.
 2. **Record it.** Add the installed fallow version, its integrity hash, and the `dependency-vetter` verdict to `<root>/.claude/orc-pack.provenance.md` — a dated record of exactly what was vetted and installed, so a future update (see `UPDATE.md`) knows the baseline and can re-vet the new latest against it.
 
@@ -213,7 +214,7 @@ Give them a short, human summary:
 - Each **Shadowed for you** line from the check: a personal skill in `~/.claude/skills/` that runs instead of the project's for this user, with the fix (update or remove the personal copy).
 - Fallow status (Phase 4.5): installed at the vetted version, declined, or held back because the vet didn't PASS — and the `dependency-vetter` verdict if you ran it.
 - The one setup step the pack can't do for them: **enabling the Task/to-do tool**, which recent Claude Code turns off by default on newer models, such as Opus 4.8 and Sonnet 5, and likely the ones this pack runs on, such as Opus 5.5. Point them at the pack's `README.md` → "Turn on the to-do list" and give them the one-liner: set `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` in the environment before launching Claude Code (details and alternatives in the README).
-- The model recommendation: **run `/orc` on Opus 5.5 (`claude-opus-5-5`), and do not use Opus 5 (`claude-opus-5`)**. The skill refuses to start on Opus 5, but the session model is the user's to set.
+- The model recommendation: **run `/orc` on Opus 5.5 (`claude-opus-5-5`) or Opus 5.6 (`claude-opus-5-6`), and do not use Opus 5 (`claude-opus-5`)**. Opus 5.6 needs Claude Code 2.1.354 or later and 30-day data retention, and an Enterprise admin has to allow it. The skill refuses to start on Opus 5, but the session model is the user's to set.
 - How the workflow runs: `/orc` (or `/do`) builds and commits the issues in the session, then the user runs `/orc-review` in a fresh session and `/fix` in that session to fix what it found (`/fix all` takes every finding, and `and push` also pushes). `/orc`, `/do`, and `/fix` are user-invoked only and become available in a new session.
 - Whether the repo has a project review profile. With no `<root>/.claude/skills/deep-review/SKILL.md`, tell them to run `/orc-review init` once in a new session: it drafts the profile that tailors the review to this project's stack and architecture. When that file exists without a `based-on: orc-review@` line, it is a hand-written reviewer: tell them `/orc-review init` converts it into a profile and keeps its project-specific parts.
 
