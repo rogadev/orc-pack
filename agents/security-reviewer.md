@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-pack: orc-pack@2.10.0
+pack: orc-pack@2.11.0
 description: Security specialist. Use when reviewing code for access control, input validation, secret and data exposure, XSS, CSRF, SSRF, injection, path traversal, unsafe deserialization, and risky CI or dependency changes. Reviews only the changed code and reports genuine, exploitable issues.
 model: claude-opus-5-5
 effort: high

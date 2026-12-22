@@ -1,6 +1,6 @@
 ---
 name: orc
-pack: orc-pack@2.10.0
+pack: orc-pack@2.11.0
 description: Works GitHub issues end to end in any repo, one at a time in this session - read, plan, pin the behaviour in tests, build, screenshot UI, update the docs, and commit each issue, with the run shown as a paceline progress bar. Takes one issue, a list, a range, "next N" to pick the N most important open issues from the board, "next batch" to pick a batch sized for one run, or a plain-text request to work as if it were an issue, for example "/orc 356", "/orc 356 357 360", "/orc 350-360", "/orc next 10", or "/orc add a CSV export to the reports page". `/do` is the same skill under another name, and `/fix` runs it on a review's findings.
 argument-hint: "<issue> [<issue> ...] | <first>-<last> | next [N] | next batch | <text request>"
 disable-model-invocation: true
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Orc: work GitHub issues
 
-Work the issues in `$ARGUMENTS` on the integration branch, in this session, one at a time. Build in the main session: no builder agents, no reviewer agents, and no review skills unless the owner asks. Send wide code searches to Explore with `model: "haiku"`, so file dumps stay out of context and searches don't run on the session's model. When the Task tools are available, track each issue as a native Task (`TaskCreate`), marking it `in_progress` and `completed` as you go; without them, carry on. When paceline's `progress_*` tools are available, mirror the run on its status-line bar as `references/progress-bar.md` (in this skill's base directory) says; without them, never mention the bar. `/do` runs this same skill; everything here applies to it unchanged. `/fix` runs it on a review's findings, as **Fixing review findings** says.
+Work the issues in `$ARGUMENTS` on the integration branch, in this session, one at a time. Build in the main session: no builder agents, no reviewer agents, and no review skills unless the owner asks. Send wide code searches to Explore with `model: "haiku"`, so file dumps stay out of context and searches don't run on the session's model. When the Task tools are available, track each issue as a native Task (`TaskCreate`), marking it `in_progress` and `completed` as you go. When paceline's `progress_*` tools are available, mirror the run on its status-line bar as `references/progress-bar.md` says; without them, never mention the bar. Every `references/` path here is in this skill's base directory.
 
 **Not on Opus 5.** If you are Opus 5 (`claude-opus-5`, the 5.0 release), stop before touching the repo and say so: in our testing it hallucinates, drifts off task, and reports problems that aren't there. Tell the owner to run `/model claude-opus-5-6` (or `claude-opus-5-5` where 5.6 isn't available) and start again, and that they own this skill and can remove this check.
 
@@ -18,13 +18,11 @@ Work the issues in `$ARGUMENTS` on the integration branch, in this session, one 
 
 ## 0. Learn the repo
 
-Read the repo's `CLAUDE.md` or `AGENTS.md`, its `.claude/rules/`, and its manifest, to find the integration branch (usually `dev`), the commands for type checking, tests, and the full ready check (for example `pnpm ready`), the dev server and its port, where tests and docs live, and any UI verification recipe.
+Read the repo's `CLAUDE.md` or `AGENTS.md`, its `.claude/rules/`, its `.claude/settings.json`, and its manifest, to find the integration branch (usually `dev`), the commands for type checking, tests, and the full ready check (for example `pnpm ready`), the dev server and its port, where tests and docs live, which docs to read, the guards and gates, the schema workflow, any UI verification recipe (port, sign-in, headers, widths), and any board ranking. **Repo facts come only from the repo's own docs and hooks,** and they win over the general steps here.
 
-**Repo facts come only from the repo's own docs and hooks.** Its docs to read, guards and gates, schema workflow, screenshot recipe (port, sign-in, headers, widths), ready command, and board ranking come from the files above and `.claude/settings.json`, and they win over the general steps here. This skill holds the whole workflow; a repo needs no per-repo copy of it.
+**Gates.** Check `.claude/settings.json` for hooks that gate `git commit` and the finish (a commit gate or Stop gate that runs the type check, related tests, and a test-integrity check):
 
-**Gates.** Check the repo's `.claude/settings.json` for hooks that gate `git commit` and the finish (a commit gate or Stop gate that runs the type check, related tests, and a test-integrity check):
-
-- **Gates present:** rely on them. You don't run those checks by hand to prove anything.
+- **Gates present:** rely on them; don't run those checks by hand.
 - **No gates:** before each commit, run the repo's format check, the type check, and the tests that cover the files you changed, and confirm you deleted no test, added no `.only` or `.skip`, and removed no assertion. A commit that fails the repo's own checks is the most common defect a later review finds, so never skip this.
 
 Either way, when a check fails, fix the cause. Never weaken, skip, or delete a test to get green. Run the tests that cover a change once after you make it, and the full suite once, in step 4; rerun a check that passed only when the code under it has changed since. Retry a blocked commit unchanged only when a flagged item is intended, such as a test removed with the code it covered, and say why in your reply. A real failure you can't fix sets the issue aside (step 3). A failure only in a file another session left uncommitted isn't yours: never edit or stage that file, and name it in the report. If it blocks your commits, stop and ask the owner.
@@ -33,9 +31,9 @@ Either way, when a check fails, fix the cause. Never weaken, skip, or delete a t
 
 1. Parse `$ARGUMENTS`. First take off a trailing instruction about the run, such as `and push`, `and push to dev`, or `then push when finished`, and remember it for step 4; what's left decides the mode:
    - Issue numbers separated by spaces or commas, with or without `#`, inclusive ranges such as `350-360`, and issue URLs. Expand the ranges. This is list mode only when every token is one of these.
-   - `next N` (or `next` alone, which means `next 1`): pick the N most important open issues from the board, as described in **Picking the next N**.
-   - `next batch` (`next chunk` means the same): pick a batch sized for one run, as described in **Picking a batch**.
-   - Only `next` alone, `next` followed by a number, or `next batch` or `next chunk` with nothing after it counts; `next steps for the auth page` and `next chunk of the auth work` are text.
+   - `next N` (or `next` alone, which means `next 1`): follow **Picking the next N**.
+   - `next batch` (`next chunk` means the same): follow **Picking a batch**.
+   - These `next` forms count only with nothing after them; `next steps for the auth page` and `next chunk of the auth work` are text.
    - Anything else is a text request: follow **Working a text request** instead of steps 2 to 4 below. An issue number inside the text (for example "like #356") is background to read, not work to do.
    - With no arguments, ask which issues to work.
 2. Fetch each one with `gh issue view <n> --json number,title,state,body,labels,comments`. Drop pull requests, closed issues, and numbers that don't exist, and list them in the report.
@@ -55,11 +53,11 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 5. **Too vague to test is a question.** If you can't write acceptance criteria for an item, ask the owner rather than guessing.
 6. **Don't file an issue** unless the owner says to (for example "file it" in the text). If they do, file it with `/issues` from the brief before building, and from then on it's that issue. A review's **file** decisions are already approved: **Fixing review findings** files them.
 
-**The text is the go-ahead.** Typing `/orc <text>` (or `/do <text>`) already says yes, so don't stop to ask whether to proceed. In step 2, show the brief's items as the plan in a short message, then start building in the same turn. End the turn before building only for a question in item 5, or for one of the reasons step 3 lists for setting an issue aside; any other doubt about scope goes in the plan message as the reading you chose, so the owner can correct it while you build. Commits carry no `Closes` or `Refs` line unless an issue was filed.
+**The text is the go-ahead,** so don't ask whether to proceed. In step 2, show the brief's items as the plan in a short message, then start building in the same turn. End the turn before building only for a question in item 5, or for one of the reasons step 3 lists for setting an issue aside; any other doubt about scope goes in the plan message as the reading you chose, so the owner can correct it while you build. Commits carry no `Closes` or `Refs` line unless an issue was filed.
 
 ### Fixing review findings
 
-**The report.** When the request names a report file, take the findings from it. Otherwise take them from the last review in this conversation, reading the full report file whose path it printed when that file still exists. Either way, skip the board search, as **Working a text request** item 1 says. With neither, stop and ask the owner for the report's path; never pick a saved report yourself, because it may cover an older range.
+**The report.** When the request names a report file, take the findings from it. Otherwise take them from the last review in this conversation, reading the full report file whose path it printed when that file still exists. Either way, skip the board search. With neither, stop and ask the owner for the report's path; never pick a saved report yourself, because it may cover an older range.
 
 **Check that it's a report on this code.** Its `Reviewed:` line names the range's last commit. When `git merge-base --is-ancestor <that commit> HEAD` fails, compare the branch on that line with the current one. A different branch: stop, and name the one to check out. The same branch: its history was rewritten, for example by a rebase before a push, so carry on, and reread the code behind every finding before you fix it. When later commits touched a finding's file, reread that code before you fix it. A report with no such line names its range in the heading; check that the same way.
 
@@ -68,7 +66,7 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 - **Best judgement:** every Blocker and Warning, and each Nit that is cheap and clearly better. Skip taste calls and churn. A Warning whose fix turns out to be a redesign isn't built: file it, as a **file** decision is filed.
 - **All:** every Blocker, Warning, and Nit.
 
-Both scopes include the findings marked `(pre-existing)`: the review checked them, and they are fixed now rather than later. Fix each where it is, in a commit of its own, and sweep only its own file for the same kind.
+Both scopes include the findings marked `(pre-existing)`: the review checked them. Fix each where it is, in a commit of its own, and sweep only its own file for the same kind.
 
 At every scope, named items included, a finding the code shows is false gets no change: list it as `not a defect`, with why.
 
@@ -83,7 +81,7 @@ Re-decide an entry only when the code now contradicts its reason, and say how to
 
 **Show the triage.** The plan message lists every finding (with its severity dot) marked `fix` or `skip`, with a one-line reason for each skip; every decision, by its tag; and every owner item.
 
-**Fix the kind, not only the instance.** A review finding is a sample of a kind of defect, not the whole of it. Before fixing one, name its kind (a failure mode missing at a boundary, a route without an auth check, a handler without its loading state), then check the rest of the reviewed range for the same kind: at a boundary, its whole failure map from `references/standards/errors.md`. Fix every instance in the same commit as the finding. Those siblings are in scope even for a text request scoped to the review's items, because they are the same defect; a different defect you notice still goes in the report. Step 4's tally lists them apart from the review's own counts. Then `git grep` for copies of the same defect outside the reviewed range, because those are what the next agent copies. They're outside the fix's scope: list them in the report with a proposed check, as **When a mistake repeats** says, and change one only when your fix removes its cause.
+**Fix the kind, not only the instance.** A review finding is a sample of a kind of defect. Before fixing one, name its kind (a failure mode missing at a boundary, a route without an auth check, a handler without its loading state), then check the rest of the reviewed range for the same kind: at a boundary, its whole failure map from `references/standards/errors.md`. Fix every instance in the same commit as the finding. Those siblings are in scope even for a text request scoped to the review's items, because they are the same defect; a different defect you notice still goes in the report. Then `git grep` for copies of the same defect outside the reviewed range, because those are what the next agent copies. They're outside the fix's scope: list them in the report with a proposed check, as **When a mistake repeats** says, and change one only when your fix removes its cause.
 
 ### Picking the next N
 
@@ -93,11 +91,11 @@ If the repo documents its own ranking (a roadmap or priority rule in `CLAUDE.md`
 2. **Urgent first:** anything labelled `p0` or critical, and any security issue, labelled or not.
 3. **Then by priority:** `p1`, `p2`, `p3`, then issues with no priority label. If the repo has an open milestone, issues in the one with the nearest due date go first within each priority.
 4. **Within a priority:** `bug` before other types, then an issue that unblocks others before one that doesn't, then the oldest first.
-5. **Size check:** an epic or tracking issue (a checklist of other issues) isn't work itself; take its open children in its place. Don't take an issue whose acceptance criteria are too vague to test; list it in the report as needing a rewrite (`/issues #<n>` rewrites one).
+5. **Size check:** take the open children of an epic or tracking issue in its place, as step 1 does. Don't take an issue whose acceptance criteria are too vague to test; list it in the report as needing a rewrite (`/issues #<n>` rewrites one).
 
 **An outsider's issue waits.** On a public repo anyone can open an issue, and here you chose it, not the owner. Read `gh api repos/{owner}/{repo}/issues/<n> --jq .author_association` for each pick. Unless it's `OWNER`, `MEMBER`, or `COLLABORATOR`, name the author in the plan and wait for the go-ahead, even for one small issue.
 
-Show the ranked list with each issue's priority and one line on why it made the cut, as part of the plan message in step 2.
+In the plan message, show the ranked list with each issue's priority and one line on why it made the cut.
 
 ### Picking a batch
 
@@ -107,7 +105,7 @@ Rank the board as **Picking the next N** says, then take issues from the top unt
 - **Large and Huge** aren't taken: one run can't hold them. Name each one the ranking reached in the plan as needing a split (`/issues #<n>` splits one).
 - **Stop at the first issue that doesn't fit** the points left, rather than skipping ahead to a smaller one, so the batch never jumps the rank order. The batch always holds at least one issue.
 
-In the plan message, give each issue its band and points, the batch's total, and one line on where it stopped and why (for example "stopped before #44: Medium, and 1 point was left"). Size by scope only; never estimate hours. The batch always waits for the go-ahead in step 2, even when it holds one small issue, because you chose its scope.
+In the plan message, give each issue its band and points, the batch's total, and one line on where it stopped and why (for example "stopped before #44: Medium, and 1 point was left"). Size by scope only; never estimate hours.
 
 ## 2. Plan, then wait for one go-ahead
 
@@ -115,12 +113,12 @@ For each issue, read the issue, the docs that cover its area (architecture notes
 
 - **Small change** (copy, a one-file fix): one line saying what changes and where.
 - **Anything larger:** the files, the approach, the risks, and how you'll know it's done: the test names, the routes and roles to screenshot, any schema change and its migration, and the doc to update. The bar is that someone who never saw this conversation could build from it.
-- **Failure map,** at either size, when the change adds or alters a call across a boundary (a model or AI provider, an API, an auth gateway or proxy, a database): read `references/standards/errors.md` (in this skill's base directory) and the repo's docs on that upstream, then list each failure mode with how the code detects it, what the user sees, and what is logged. A small change gets the map as its plan's second line. For a database call through the repo's data layer, map only what a write, a transaction, or a constraint can do; a plain read needs no map.
+- **Failure map,** at either size, when the change adds or alters a call across a boundary (a model or AI provider, an API, an auth gateway or proxy, a database): read `references/standards/errors.md` and the repo's docs on that upstream, then write the map that standard defines. A small change gets the map as its plan's second line. For a database call through the repo's data layer, map only what a write, a transaction, or a constraint can do; a plain read needs no map.
 - **Schema, migration, backfill, or a write two requests can race on,** at either size: read `references/standards/data.md` first, and state the deploy order (the migration before or after the code) in the plan and the report.
 
 **The issue is the contract.** The build is held to the issue's `Done when` lines: the plan gives each one its test, or the check that proves it where no test can, whether or not the issue names one. The issue's non-goals and recorded decisions are settled; don't reopen them, and stop if the code shows one can't hold. Where the issue leaves a choice to you (an edge with no stated behaviour, two sections that disagree, a line that already holds), the plan names the choice and how you'll settle it, so the owner can correct it while you build; when only the owner can settle it, it's a question. An issue with unanswered **Open questions** isn't ready to build: ask them.
 
-With one small issue, unless `next batch` chose it or `next` picked an outsider's issue, state the one-line plan and start building. A text request never waits for a go-ahead; see **Working a text request**. Otherwise put every plan in one message, in build order. Note where two issues touch the same code, and ask any question only the owner can answer. Then end your turn and wait. The owner approves, edits, or drops items, and that one go-ahead covers the whole list.
+With one small issue, unless `next batch` chose it (you set the scope, not the owner) or `next` picked an outsider's issue, state the one-line plan and start building. A text request never waits for a go-ahead. Otherwise put every plan in one message, in build order. Note where two issues touch the same code, and ask any question only the owner can answer. Then end your turn and wait. The owner approves, edits, or drops items, and that one go-ahead covers the whole list.
 
 ## 3. Build each issue in order
 
@@ -130,25 +128,13 @@ Work through the approved list without stopping between issues:
 2. **Build it,** at the scope the plan set. Fix a small problem next to your change and mention it. Note anything larger or unrelated for the report instead of building it or filing it.
 3. **Schema changes:** use the repo's own migration tool and keep the migration additive. Apply it only to a local or test database and confirm it landed. Never point a database command at a shared or production database.
 4. **Check what's running is the new code.** When the change runs in a long-lived process (a server, worker, or scheduler that doesn't reload on its own) or shows through stored output (saved HTML, a cache, generated files), restart the process or regenerate the output before you check the behaviour or screenshot it, and say which in the report. A passing test doesn't prove the running system changed.
-5. **Look at UI changes** with the repo's verification recipe when it has one. Otherwise use a running dev server, or start one in the background, and screenshot each changed route with a Playwright script in the scratchpad, signed in as the role the change is for:
-   - at 390 and 1440 pixels wide
-   - in light and dark (`colorScheme`, with no saved theme)
-
-   Name each file `<issue>-<route>-<width>-<theme>.png`. Look at every shot yourself, and fix what's wrong before moving on.
-
+5. **Look at UI changes** with the repo's verification recipe when it has one. Otherwise use a running dev server, or start one in the background, and screenshot each changed route with a Playwright script in the scratchpad, signed in as the role the change is for, at 390 and 1440 pixels wide, each in light and dark (`colorScheme`, with no saved theme). Name each file `<issue>-<route>-<width>-<theme>.png`. Look at every shot yourself, and fix what's wrong before moving on.
 6. **Update the docs** in the same change when the behaviour they describe changes: the matching doc or spec, the README, or a `.claude/rules/` file. Docs carry no issue numbers, dates, or checklists. If the change contradicts a doc, spec, or ADR, set the issue aside before building it.
 7. **Commit** one commit per issue, with only that issue's files, through `commit-commands:commit` when that plugin is installed:
    - The subject names the change.
    - The body has one line per change, plus `Closes #<n>` when every `Done when` line holds and you can point to its proof, or `Refs #<n>` when any is left.
 
-**Set an issue aside, and keep going,** when it hits one of these:
-
-- a doc, spec, or ADR contradiction
-- a decision only the owner can make
-- a plan that turns out to be wrong
-- a failure you can't fix
-
-Save its work in the scratchpad: a patch of the tracked files you changed (`git diff --binary HEAD -- <its files>`) and a copy of each new file. Check that both are complete, then restore those tracked files, delete the new ones, and undo any migration it applied to the local database. Go on to the next issue that doesn't depend on it. Ask about every issue you set aside in one message, in the report, with the saved work's path. Stop the whole run only when the same problem blocks the issues that remain, and say which are done and which are left.
+**Set an issue aside, and keep going,** when it hits a doc, spec, or ADR contradiction, a decision only the owner can make, a plan that turns out to be wrong, or a failure you can't fix. Save its work in the scratchpad: a patch of the tracked files you changed (`git diff --binary HEAD -- <its files>`) and a copy of each new file. Check that both are complete, then restore those tracked files, delete the new ones, and undo any migration it applied to the local database. Go on to the next issue that doesn't depend on it. Ask about every issue you set aside in one message, in the report, with the saved work's path. Stop the whole run only when the same problem blocks the issues that remain, and say which are done and which are left.
 
 ## 4. Report
 
@@ -165,21 +151,21 @@ Then, for each issue, give:
 
 Then list the dropped numbers and why.
 
-**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why, plus the siblings the sweep in **Fixing review findings** found and fixed, each with the finding it came from. List each decision you carried out or re-decided, with how to reverse it: each issue you filed, by number; each check you ran, with its result; and each **issue** action still waiting on the push. Then each owner item, with its recommendation. The bold done line carries the fixed counts.
+**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why. List the siblings you found and fixed apart from those counts, each with the finding it came from. List each decision you carried out or re-decided, with how to reverse it: each issue you filed, by number; each check you ran, with its result; and each **issue** action still waiting on the push. Then each owner item, with its recommendation.
 
 If this run started the dev server, stop it and confirm its port is free.
 
-**Update check.** Run the check in `references/update-check.md` (in this skill's base directory). When a newer release exists, its one line goes just above the closing line.
+**Update check.** Run the check in `references/update-check.md`. When a newer release exists, its one line goes just above the closing line.
 
 **Don't mention a review.** The owner decides on their own whether to re-review, and does it in a fresh session. Never say that no review has run, never name a review to run, and never offer one.
 
-**When the request already said to push** (for example "push to dev when finished" or "and push"), push as **When the owner says push** describes before writing the report, without asking. Otherwise, end with one question, naming the integration branch: "Do you want me to push this to `<branch>`?"
+**When the request already said to push,** push as **When the owner says push** describes before writing the report, without asking. Otherwise, end with one question, naming the integration branch: "Do you want me to push this to `<branch>`?"
 
-**End every finished run with one bold line, on its own, as the very last thing in the reply,** so the owner sees at a glance that the run is complete. For example: **Done: 8 commits pushed to `dev`. This run is complete.** After a review fix: **Done: fixed 1 Blocker, 3 Warnings, and 2 Nits in 2 commits, pushed to `dev`. This run is complete.** When the push is still waiting on the owner, the question above takes that place instead. Put nothing after that line, not even a caveat or a follow-up offer; anything the owner should know goes above it.
+**End every finished run with one bold line, on its own, as the very last thing in the reply,** so the owner sees at a glance that the run is complete. For example: **Done: 8 commits pushed to `dev`. This run is complete.** After a review fix, it carries the fixed counts: **Done: fixed 1 Blocker, 3 Warnings, and 2 Nits in 2 commits, pushed to `dev`. This run is complete.** When the push is still waiting on the owner, the question above takes that place instead. Put nothing after that line, not even a caveat or a follow-up offer; anything the owner should know goes above it.
 
 ## When the owner asks for a review
 
-This covers "review", and the owner running `/orc-review` (or the project's `/deep-review`) right after this run. Run the review over the range this run committed. Fix every confirmed Blocker and Warning in the main session, as **Fixing review findings** says, commit the fixes (a subject that names the change, never the review), and re-review the fixes once. Report what the review found, with step 4's tally of what you fixed and what's still open. Then push or ask about it, and end with the bold done line, as step 4 says.
+This covers "review", and the owner running `/orc-review` (or the project's `/deep-review`) right after this run. Run the review over the range this run committed. Fix every confirmed Blocker and Warning in the main session, as **Fixing review findings** says, commit the fixes (a subject that names the change, never the review), and re-review the fixes once. Report what the review found, with step 4's tally of what you fixed and what's still open. Then push or ask, and end the reply, as step 4 says.
 
 ## When the owner says push
 
@@ -194,7 +180,7 @@ gh issue comment <n> --body-file <scratchpad>/issue-<n>.md
 gh issue close <n>
 ```
 
-The comment says `Done in <sha> on <branch>.`, then two or three lines on what changed and where, then each `Done when` line with its proof and each choice the issue left to you, then `It's on <branch>, not released yet; it goes out with the next promotion.` A partly resolved issue gets the comment, saying what landed and what remains, but stays open. Close an issue only on its own `Done when` lines, never as covered by another issue's build without checking them. A run that fixed a review's findings carries out the review's **issue** decisions now. Otherwise a text request has nothing to comment on or close. Mark `land`'s `close` stage done once that's finished, or once the push lands when there's nothing to close. Never open the promotion PR unless the owner asks.
+The comment says `Done in <sha> on <branch>.`, then two or three lines on what changed and where, then each `Done when` line with its proof and each choice the issue left to you, then `It's on <branch>, not released yet; it goes out with the next promotion.` A partly resolved issue gets the comment, saying what landed and what remains, but stays open. Close an issue only on its own `Done when` lines, never as covered by another issue's build without checking them. A run that fixed a review's findings carries out the review's **issue** decisions now. Otherwise a text request has nothing to comment on or close. Never open the promotion PR unless the owner asks.
 
 ## When a mistake repeats
 

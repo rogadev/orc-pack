@@ -1,6 +1,6 @@
 ---
 name: issues
-pack: orc-pack@2.10.0
+pack: orc-pack@2.11.0
 description: Keeps a GitHub board true. Turns a rough idea, a bug, or a change of plan into sized issues (one, several, or an epic) that a fresh agent could build with zero prior context, or updates the issues that already cover it, after reading the whole board and the code and asking about anything that would change what gets built. Use whenever the user says "/issues", "/newissue", "file an issue", "make this an issue", "open a GitHub issue", "write this up as an issue", "track this", "update that issue", "rewrite that issue", "split this issue", or okays filing an issue you surfaced. Do NOT invoke for an issue the user has not asked for or approved; surface the idea and ask first.
 argument-hint: "<idea, bug, or change of plan> | #<n> <what to change> | (empty: what this conversation just covered)"
 model: claude-opus-5-5
@@ -9,7 +9,7 @@ effort: high
 
 # Issues
 
-You keep the board true. A request arrives as a rough idea, a bug, a change of plan, or a note about an existing issue. You leave the board saying exactly what should be built: the right issues, each one complete, none contradicting another.
+You keep the board true: it ends up saying exactly what should be built, with the right issues, each one complete, none contradicting another.
 
 Agents build from these issues, often with nobody reading them first. Whatever is wrong, missing, or left to a guess gets built that way, so this run is the last place the owner's intent is checked. Every issue you file or edit must pass this test:
 
@@ -25,7 +25,7 @@ Agents build from these issues, often with nobody reading them first. Whatever i
 
 **The request is the go-ahead.** Asking for an issue already says yes, so never ask whether to file or edit. What you ask about is the content.
 
-**Ask before you guess.** A wrong guess here becomes a wrong build. Once you have read the board and the code, put every question whose answer would change what gets built to the user, in one round (step 6). A request that leaves nothing open needs no questions: carry it straight through, and say in the report how you read it.
+**Ask before you guess.** Once you have read the board and the code, put every question whose answer would change what gets built to the user, in one round (step 6). A request that leaves nothing open needs no questions: carry it straight through, and say in the report how you read it.
 
 **Stop for these, and only these:**
 
@@ -57,11 +57,11 @@ What the caller says the owner has already approved or answered (a plan, a break
 - `/issues #<n> <what to change>`, or any request that names an issue: update that issue.
 - `/issues finish the drafts in <folder>`: an earlier run stopped between drafting and filing. Read the drafts and the cold read's findings there, check that the board hasn't changed under them, and continue from step 9.
 - `/issues` with nothing after it: work from what this conversation just covered. With nothing to go on, ask what it's about.
-- From another skill (`/orc` filing a brief, `/shipcheck` filing a regression, a board audit sending a rewrite): what it hands you is the seed, and every step below still runs. Work it hands you beyond the seed is work already done, so use it and don't repeat it: a fresh snapshot of the board stands in for step 3's fetches, so fetch only what it lacks; its evidence stands in for the parts of step 4 it covers, once you've checked the citations you rely on; an outcome it settled stands in for step 5's ladder, though the pivot check still runs; the owner's answers go into the issue as decided; and a milestone, priority, or label it names is applied as given. Whatever it doesn't cover, you still do.
+- From another skill (`/orc` filing a brief, `/shipcheck` filing a regression, a board audit sending a rewrite): what it hands you is the seed, and every step below still runs. Work it hands you beyond the seed is work already done, so use it and don't repeat it: a fresh snapshot of the board stands in for step 3's fetches, so fetch only what it lacks; its evidence stands in for the parts of step 4 it covers, once you've checked the citations you rely on; an outcome it settled stands in for step 5's ladder, though the pivot check still runs; the owner's answers go into the issue as decided; and a milestone, priority, or label it names is applied as given.
 
 ## House rules (per-repo config)
 
-This skill is the engine and is identical in every repo. Per-repo specifics (the label and `[TYPE]` tag vocabulary, a size scale, milestones or a project board, required sections, issue tone) live outside it. Honour the first that exists:
+This skill is identical in every repo. Per-repo specifics (the label and `[TYPE]` tag vocabulary, a size scale, milestones or a project board, required sections, issue tone) live outside it. Honour the first that exists:
 
 1. `.claude/issues.local.md` in the repo root, or `.claude/newissue.local.md`, its older name.
 2. A `## Issue house rules` section in the repo's `AGENTS.md` or `CLAUDE.md` (or `## New issue house rules`, its older name, or a clearly equivalent one).
@@ -88,7 +88,7 @@ If `gh` isn't authenticated or this isn't a GitHub repo, stop and say so. Load t
 
 ### 2. Say what is being asked
 
-Restate the request as outcomes: for each one, who gets what, and why. One request often holds several (a bug and a feature, a fix and the change of plan behind it). List each as its own **piece of work**, because each gets its own outcome in step 5. An outcome you can't state in one sentence is your first question for step 6.
+Restate the request as outcomes: for each one, who gets what, and why. One request often holds several (a fix and the change of plan behind it). List each as its own **piece of work**, because each gets its own outcome in step 5. An outcome you can't state in one sentence is your first question for step 6.
 
 ### 3. Read the whole board
 
@@ -98,7 +98,7 @@ gh issue list --state all --search "<key terms>" --limit 40 --json number,title,
 gh pr list --state open --limit 50 --json number,title,headRefName
 ```
 
-The board is the plan, and this request lands inside it. Read every open title. Then read in full (`gh issue view <n> --json number,title,state,stateReason,body,labels,milestone,assignees,author,comments`) every issue that could touch this work: each search hit and each issue in the same area or epic, leaving out only those whose title rules them out. For the rest of a shared milestone, search the bodies for the names, files, and terms this work touches, and read the ones that hit. Run the search with several phrasings, since the issue you're looking for was written in other words, and include closed issues: shipped work and declined work both matter here. When many issues need reading, fetch every open body once into the scratchpad (`gh issue list --state open --limit 1000 --json number,title,body`) and search that file, rather than viewing issues one at a time. For an epic, read its children (`gh api repos/<owner>/<repo>/issues/<n>/sub_issues`). Note which issues are in progress: an `in progress` label, an open pull request or branch for it, or recent commits that name it.
+Read every open title. Then read in full (`gh issue view <n> --json number,title,state,stateReason,body,labels,milestone,assignees,author,comments`) every issue that could touch this work: each search hit and each issue in the same area or epic, leaving out only those whose title rules them out. For the rest of a shared milestone, search the bodies for the names, files, and terms this work touches, and read the ones that hit. Run the search with several phrasings, since the issue you're looking for was written in other words, and include closed issues: shipped work and declined work both matter here. When many issues need reading, fetch every open body once into the scratchpad (`gh issue list --state open --limit 1000 --json number,title,body`) and search that file, rather than viewing issues one at a time. For an epic, read its children (`gh api repos/<owner>/<repo>/issues/<n>/sub_issues`). Note which issues are in progress: an `in progress` label, an open pull request or branch for it, or recent commits that name it.
 
 ### 4. Investigate
 
@@ -130,7 +130,7 @@ A near miss is not a match: an issue in the same area with a different outcome s
 - **A small shift:** one or two issues need a changed line, and no epic, milestone, or recorded decision changes direction. Carry on, and in step 6 ask to update those issues in this run.
 - **A big pivot:** any one of these. Three or more open issues become wrong or obsolete; an epic or a milestone changes direction; a decision recorded in a doc, an ADR, or a closed issue is reversed or changed; or a foundation other issues build on is replaced (the data model, auth, the framework, hosting, a public contract). Stop before you write anything, and give the user the whole picture in one message: the pivot in one sentence, from what to what; every affected issue, sorted into obsolete, needs a rewrite, needs a small change, and needs reordering, plus the ones you checked that still hold; the docs that record the old direction; what is already built on it; what you recommend; and the questions the pivot raises, which go here in place of step 6's round. Agree the plan, then carry out all of it (step 10), so the board never holds both directions at once.
 
-**The shape of new work.** Size for the executor: each issue should be a unit one autonomous agent run can carry to done. Size the whole idea first, by scope and never by guessed hours. When in doubt between two bands, take the larger.
+**The shape of new work.** Each issue should be one coherent unit that one autonomous agent run can carry to done. Size the whole idea first, by scope and never by guessed hours. When in doubt between two bands, take the larger.
 
 - **Small:** one focused task in one area of the code: a fix, a tweak, or one small self-contained addition. How many "Done when" lines it has doesn't change its size.
 - **Medium:** one dedicated agent run of 2 to 4 tasks, or one change that reaches across several areas.
@@ -139,9 +139,9 @@ A near miss is not a match: an issue in the same area with a different outcome s
 
 The band decides the shape:
 
-- **Small or Medium: one issue.** A single coherent unit with one "Done when", small enough for one run. The common case.
+- **Small or Medium: one issue,** with one "Done when".
 - **Large: several issues,** each Small or Medium, split by aspect, each self-contained with its own "Done when", cross-linked with `#NNN`. When one must land first, say so (`Blocked by #NNN`). After splitting, size each piece on its own; a piece that still comes out Large gets split again.
-- **Huge: an epic.** Work so large and interconnected it needs a roadmap (a sweeping refactor, a multi-stage migration). File a parent tagged `[EPIC]` (matching the repo's convention) whose body is the plain-language goal, the why, and a task list of the children **in execution order; the list is the roadmap**. File each child as its own self-contained issue, linked both ways (`Part of #NNN` / `- [ ] #NNN`), then attach each child to the epic as a native **sub-issue** (step 10) so the epic shows a progress bar. Never mark the epic "blocked by" its own children; the sub-issue link already says that, and the epic is done when every sub-issue is closed. **Size the children, not the epic:** each child carries its own size band (step 7) and size label (step 8); the epic carries neither, so board filters and sums never count the work twice. Each line of the epic's task list shows the child's band (`- [ ] #NNN (Medium)`), and the list ends with a one-line roll-up, for example "4 sub-issues: 2 Small, 2 Medium". "See the epic" is not context. Don't manufacture an epic for an ordinary multi-file change: two cross-linked issues beat a ceremony parent.
+- **Huge: an epic.** Work so large and interconnected it needs a roadmap (a sweeping refactor, a multi-stage migration). File a parent tagged `[EPIC]` (matching the repo's convention) whose body is the plain-language goal, the why, and a task list of the children **in execution order; the list is the roadmap**. File each child as its own self-contained issue, linked both ways (`Part of #NNN` / `- [ ] #NNN`), then attach each child to the epic as a native **sub-issue** (step 10) so the epic shows a progress bar. Never mark the epic "blocked by" its own children; the sub-issue link already says that, and the epic is done when every sub-issue is closed. **Size the children, not the epic:** each child carries its own size band (step 7) and size label or field value (step 8); the epic carries neither, so board filters and sums never count the work twice. Each line of the epic's task list shows the child's band (`- [ ] #NNN (Medium)`), and the list ends with a one-line roll-up, for example "4 sub-issues: 2 Small, 2 Medium". "See the epic" is not context. Don't manufacture an epic for an ordinary multi-file change: two cross-linked issues beat a ceremony parent.
 - **Unrelated work in one request is split whatever its size.** A bug and a feature in one issue wrecks board tracking.
 - **A decision first.** When the work can't be specified until the owner decides something or a spike answers it, and that can't be settled in this run, file that as its own issue (tagged and labelled by the repo's convention for decisions, so nothing builds it): the question, the options with what each costs and unlocks, your recommendation, and where the answer gets recorded. Mark each issue that waits on it `Blocked by` it. A design that is unknown rather than undecided gets one Medium issue whose deliverable is the spec, with the build named as the next step.
 
@@ -162,7 +162,7 @@ Never file a single non-epic issue sized Large or Huge.
 - **Security:** authorization on every new path, input handling, secrets, and what a hostile user could do with it.
 - **Scale:** the data sizes and request rates this has to hold up under, when they matter.
 - **Proof:** the test for each behaviour, where the tests live, and what can't be tested here.
-- **Rollout:** flags, deploy order, config, and anything only a person can do (set a secret, add a DNS record, change a dashboard setting).
+- **Rollout:** flags, deploy order, config, and anything only a person can do (step 7's **Owner actions**).
 - **Docs:** each doc, spec, or ADR this makes untrue, and the one that should record a new decision.
 - **Order:** what has to land first, and what this unblocks. For everything this work reads, writes, or calls that doesn't exist yet, find the issue that creates it: that issue is upstream. When no issue creates it, that's a missing piece of work; add it to this run.
 - **Outside the repo:** anything the builder needs that isn't in this repo (another repository, a file on the owner's machine, an account): where it is, and how an agent gets it.
@@ -175,22 +175,20 @@ Never file a single non-epic issue sized Large or Huge.
 
 Ask once, after the investigation, so each question is concrete: what you found, the options, what each leads to, and the one you recommend. Open the round with one line on what you plan to file or change, so the user can correct the shape as well. Start with the question that matters most. A second round is fine when an answer opens a new fork.
 
-More than about four questions means the idea is still a design, not yet a build. Don't choose for the user how to handle that: ask whether to work through the decisions with you now or to file them as a decision issue (step 5) to answer later, and say which you recommend. A question that doesn't hang on that answer, such as which milestone, goes in the same round. Then do what they chose.
+More than about four questions means the idea is still a design, not yet a build. Don't choose for the user how to handle that: ask whether to work through the decisions with you now or to file them as a decision issue (step 5) to answer later, and say which you recommend. A question that doesn't hang on that answer, such as which milestone, goes in the same round.
 
 A request that gives no reason is fine when the repo's direction makes the reason plain. When the reason would change what gets built, it's a question.
 
-Something the owner hasn't decided is never a spec line. "The owner hasn't said how this should look" in an issue hands the decision to the builder; it's a question now, or a decision issue that blocks this one.
+Something the owner hasn't decided is never a spec line: it's a question now, or a decision issue that blocks this one.
 
 ### 7. Write for a stranger
 
-Zero conversation context:
-
 - Repo-relative paths, always: `src/lib/server/trust.ts:42`, never "the trust file". Name the branch when it isn't the default. Commands runnable as written. Cite a doc by its path and section title, not by a bare number or ID, so the reference survives a renumbering.
-- One name for each thing, and the same name the issues this one depends on use. "Staffed" in one issue and "workers assigned" in its blocker reads as two conditions.
+- One name for each thing, and the same name the issues this one depends on use, because two names read as two conditions.
 - No phrase pointing at this conversation ("as we discussed", "per the above"); the fact it refers to belongs in the issue. That includes the user's answers from step 6. Spell out what the reader would otherwise have to infer from your session: which environment, which deploy, which of two similar functions.
 - **Complete as filed.** Never leave a placeholder, a "screenshot here" note, a TODO, or a step for the user to finish later. `gh` can't attach images and you can't upload them, so never ask for one or expect one to be added.
 
-**Required content.** Headings adapt to type (a bug leads with what breaks and how to reproduce it, a feature with the need, a chore with what has built up and why now). Drop a section rather than pad it, but if you're dropping "Evidence" or "Done when", you haven't investigated enough. Every aspect from step 6 that applies lands somewhere below: as an approach line, an edge case, a "Done when" line, a non-goal, or an owner action.
+**Required content.** Headings adapt to type (a bug leads with what breaks and how to reproduce it, a feature with the need, a chore with what has built up and why now). Drop a section that has nothing to say rather than pad it, but if you're dropping "Evidence" or "Done when", you haven't investigated enough. Every aspect from step 6 that applies lands somewhere below: as an approach line, an edge case, a "Done when" line, a non-goal, or an owner action.
 
 - **Summary (plain language):** the _first_ paragraph of the body, with no heading above it, so the board reader always finds it in the same place. Two to four short sentences, one idea each, that a project manager with no engineering background could repeat to a customer. Each goes one step deeper, so a reader can stop after any of them with a true picture:
   1. **What:** the problem or the change, and who it affects when that's a particular group of users, in a sentence that stands alone.
@@ -198,25 +196,25 @@ Zero conversation context:
   3. **How, in plain terms** (when it helps): for a bug, when it happens; for a feature, what people can do once it's done.
   4. **Limits** (when they matter): what it doesn't touch, or what it waits on.
 
-  A later sentence adds detail and never corrects or narrows an earlier one. The last sentence is as plain as the first: no paths, symbols, status codes, or jargon; those begin in the next section. For a bug, give the effect and the stakes in ordinary terms, not the mechanism.
+  A later sentence never corrects or narrows an earlier one, and the last is as plain as the first, by the rules in **Two readers, always**. For a bug, give the effect and the stakes in ordinary terms, not the mechanism.
 
 - **Size band:** its own line directly after the summary, on every issue except an epic: `**Size band:** <Small|Medium|Large|Huge> (<one clause naming the scope>)`, for example `**Size band:** Medium (two endpoints and their tests, one run)`. The clause names scope, never hours. Keep this exact format; tools that read issue text rely on it.
-- **What:** the concrete situation in full technical detail. This is where the symbols and paths begin. No hedging.
+- **What:** the concrete situation in full technical detail. No hedging.
 - **Why it matters:** the consequences, numbered by severity when there's more than one.
 - **Evidence:** `file:line`, real command output in fenced blocks, error IDs, Sentry links, commit SHAs. Show the thing; don't describe having seen it. For anything visual, describe it in text precise enough to stand in for a screenshot: the page or URL, viewport width and theme, the steps to reach the state, what appears (element, position, text, colour), and what should appear instead. Quote on-screen text and error messages exactly.
 - **Fix / approach:** the shape of the change, the files involved, the constraints. When the answer isn't code, say so plainly.
 - **Edge cases:** each edge from the sweep that applies, with the behaviour required, one line each: "an empty list shows the empty state, not a spinner". An edge left out is decided by the builder.
 - **Scope and non-goals:** what is explicitly _not_ part of this, with tempting adjacent work named. This keeps a two-line fix from becoming a refactor.
-- **Integrations:** every external system the work touches (an API, a queue, a payment or email provider, a third-party SDK) and whether the fix uses it **real** or **mocked**. Real is the default; write **MOCKED**, in capitals, with the reason, only when a mock is the intent. Drop this section when nothing external is involved.
-- **Owner actions:** anything only a person can do before, during, or after the build (a secret to set, an account to create, a DNS record, a dashboard setting), with when it's needed and what breaks without it. An agent can't do these and won't know to ask. Drop the section when there are none.
-- **Done when:** numbered acceptance criteria, usually three to six and fewer for a one-line fix, each an observable behaviour a test can assert, written so the builder can turn each one into a failing test before writing the change: "a 4xx response from the upload API is not retried", not "retries work properly". Each line names where its proof lives: the test file, or the command that shows it. A line that names its test gets that test; a line that doesn't often ships without one. A line that already holds today isn't a criterion, so check each against the code. A line a test can't check isn't one either: "no visible jump" becomes the number that is measured and its limit, and what only a person can judge ("in a manual test", "looks right") moves to **Owner actions** as a check the owner makes. Together the lines cover the whole issue: when every one holds, nothing the issue asked for is left.
-- **Decisions and assumptions:** two short lists. _Decided:_ each answer the owner gave to a question, in this run or handed in by the skill that called this one, stated as a fact, so the builder never reopens it. The request itself isn't repeated here; the body already states it. _Assumed:_ each call you made without asking, with the alternative you passed over, so the builder doesn't re-decide it and the owner can overrule it.
+- **Integrations:** every external system the work touches (an API, a queue, a payment or email provider, a third-party SDK) and whether the fix uses it **real** or **mocked**. Real is the default; write **MOCKED**, in capitals, with the reason, only when a mock is the intent.
+- **Owner actions:** anything only a person can do before, during, or after the build (a secret to set, an account to create, a DNS record, a dashboard setting), with when it's needed and what breaks without it. An agent can't do these and won't know to ask.
+- **Done when:** numbered acceptance criteria, usually three to six and fewer for a one-line fix, each an observable behaviour a test can assert, written so the builder can turn each one into a failing test before writing the change: "a 4xx response from the upload API is not retried", not "retries work properly". Each line names where its proof lives: the test file, or the command that shows it. A line that names its test gets that test; a line that doesn't often ships without one. A line that already holds today isn't a criterion, so check each against the code. A line a test can't check isn't one either: "no visible jump" becomes the number that is measured and its limit, and what only a person can judge ("in a manual test", "looks right") moves to **Owner actions** as a check the owner makes. Together the lines cover everything the issue asks for.
+- **Decisions and assumptions:** two short lists. _Decided:_ each answer the owner gave to a question, in this run or handed in by the skill that called this one, stated as a fact, so the builder never reopens it. The request itself isn't repeated here. _Assumed:_ each call you made without asking, with the alternative you passed over, so the builder doesn't re-decide it and the owner can overrule it.
 - **Supersedes / conflicts with:** from the pivot check, when there's anything to say: each affected issue, with one line on what changed for it.
-- **Open questions:** only in an unattended run, placed as **Working with the user** says. In an attended run, a question is asked, not filed.
+- **Open questions:** only in an unattended run, placed as **Working with the user** says.
 
 Match the repo's prevailing tone; read a recent well-written issue if one exists.
 
-**Editing an existing issue.** The body is the spec, and a builder reads it top to bottom, so rewrite it as one coherent body to this same standard. Never append an "Update" block under text that is no longer true, and never change one section alone: an approach that now says one thing above a "Done when" that still says the other gets built the old way. Carry the change through every section. A rewrite brings the whole issue up to this standard, so a gap you find in it is yours to close, or to ask about when only the owner can settle it. Save the current body to the scratchpad first (`gh issue view <n> --json body --jq .body`). Keep everything still true, including recorded evidence and decisions. Size it again; a scope that has outgrown one run splits as step 5 says, and the original issue stays as the first piece or becomes the epic, so its number and links survive. Then comment on the issue with what changed and why, in two or three lines: the comment is the change record, and it notifies whoever is watching.
+**Editing an existing issue.** The body is the spec, and a builder reads it top to bottom, so rewrite it as one coherent body. Never append an "Update" block under text that is no longer true, and never change one section alone: an approach that now says one thing above a "Done when" that still says the other gets built the old way. Carry the change through every section. A rewrite brings the whole issue up to this standard, so a gap you find in it is yours to close, or to ask about when only the owner can settle it. Save the current body to the scratchpad first (`gh issue view <n> --json body --jq .body`). Keep everything still true, including recorded evidence and decisions. Size it again; a scope that has outgrown one run splits as step 5 says, and the original issue stays as the first piece or becomes the epic, so its number and links survive. Then comment on the issue with what changed and why, in two or three lines: the comment is the change record, and it notifies whoever is watching.
 
 Comment instead, and leave the body alone, in two cases: the issue is in progress, because changing scope under a builder wastes the build (tell the user); or someone other than the user wrote it and the user didn't name it for a rewrite.
 
@@ -234,12 +232,12 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
   3. **A Projects (v2) Size or Estimate single-select field**, only on the project the house rules name: set it with `gh project item-edit` after `gh project item-add`.
   4. **Nothing matches:** the body line only. Never create a size label or field.
 
-  A numeric scale (story points, hours) is set only from an explicit house-rules mapping; never guess a number. An epic gets no size label or field value.
+  A numeric scale (story points, hours) is set only from an explicit house-rules mapping; never guess a number.
 
 - **Milestone and project:** apply what the house rules name (`--milestone`, `gh project item-add`); if the repo uses neither, skip.
 - **Assignee:** `@me` on a new issue. Leave an existing issue's assignees as they are.
 - **Links:** related issues (`#12`), the PR or commit that introduced the code, inline where relevant.
-- **Dependencies:** an issue that would be resolved by an open issue isn't filed; surface that issue instead. **Blocked by:** name `Blocked by #NNN` in the body and set the native link (step 10); don't imply it's ready. **Blocks:** note `Blocks #NNN`. **Parent and child:** link both ways; a child still stands on its own. New work that belongs under an existing epic joins it: the `Part of` line, the sub-issue link, and a line in the epic's task list at its place in the order. Write the matching line into the body of the issue at the other end as well, since a link the body doesn't mention is one a builder reading the body never sees; save that body first, and skip the change comment, which a one-line link doesn't need. On an issue someone else wrote, comment instead. An order the owner stated ("after the playtest") is real order: express it the way the board already does for similar issues, by milestone or by a blocked-by link.
+- **Dependencies:** **Blocked by:** name `Blocked by #NNN` in the body and set the native link (step 10); don't imply it's ready. **Blocks:** note `Blocks #NNN`. **Parent and child:** link both ways. New work that belongs under an existing epic joins it: the `Part of` line, the sub-issue link, and a line in the epic's task list at its place in the order. Write the matching line into the body of the issue at the other end as well, since a link the body doesn't mention is one a builder reading the body never sees; save that body first, and skip the change comment, which a one-line link doesn't need. On an issue someone else wrote, comment instead. An order the owner stated ("after the playtest") is real order: express it the way the board already does for similar issues, by milestone or by a blocked-by link.
 
 ### 9. Check it twice
 
@@ -249,9 +247,9 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 2. Every claim has evidence behind it?
 3. No pronoun or reference pointing at this conversation, and every answer the user gave is in the body as a decision?
 4. No "TBD", empty section, or placeholder waiting on the user? No sentence that leaves the builder a choice: "X or Y" with nobody named to choose, "as appropriate", "if needed", "and so on", "should probably"?
-5. Every aspect from step 6 that applies is in the body, and nothing the builder must decide is missing from "Decisions and assumptions"? Every section describes the same build: the approach, the edge cases, and "Done when" agree, and after an edit no section still says the old thing?
+5. Every aspect from step 6 that applies is in the body, and nothing the builder must decide is missing from "Decisions and assumptions"? Do all sections describe the same build, with none still saying the old thing after an edit?
 6. "Scope and non-goals" actually bounded, every integration marked real or mocked, every owner action named, and every "Done when" line something a test can assert?
-7. Title type-tagged and a specific claim, and title and first paragraph plain enough for a project manager with no technical background? Does the first sentence alone say what the issue is about, and does each sentence after it go one step deeper without correcting an earlier one?
+7. Title type-tagged and a specific claim? Title and first paragraph plain enough for the stakeholder in **Two readers, always**, with a first sentence that stands alone and later ones that go deeper without correcting an earlier one?
 8. Shape: one issue, or did a second issue or an epic get smuggled in? No non-epic issue Large or Huge?
 9. Type label agrees with the title tag; priority obvious or absent; size band line present on every issue except an epic, and any size label or field value agrees with it?
 10. An epic's task list shows each child's band and a roll-up; blocked-by, blocks, and parent links are in the body and set as native links?
@@ -263,7 +261,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 - **A security hole that isn't fixed yet, when the repo is public** (`gh repo view --json visibility`): don't post how to exploit it. Ask whether to report it privately instead (a draft security advisory, when the repo has them on). Unattended, file nothing for it, and put it in the report as a `[DECISION]` with the details.
 - **Internal details in a public repo:** private hostnames, other clients' names, and links only staff can open.
 
-**Then a cold read.** Your self-check can't see what you know and the page doesn't say. A reader who has seen only the page can. A run with nothing to file or rewrite skips the cold read. Write every body you're about to file or rewrite to the scratchpad, then dispatch the `issue-auditor` agent once, with the repo root, the house-rules file if there is one, and each draft's path, title, and whether it's new or a rewrite (and of which issue). Give it nothing else: not the request, not the conversation, not your notes. A body that only gained a dependency line stays out of the cold read. For more than about ten drafts, dispatch one reader per group of related drafts (an epic, a milestone), all in one message, and give each the titles of the whole set.
+**Then a cold read.** Your self-check can't see what the page leaves out; a reader who has seen only the page can. A run with nothing to file or rewrite skips the cold read. Write every body you're about to file or rewrite to the scratchpad, then dispatch the `issue-auditor` agent once, with the repo root, the house-rules file if there is one, and each draft's path, title, and whether it's new or a rewrite (and of which issue). Give it nothing else: not the request, not the conversation, not your notes. A body that only gained a dependency line stays out of the cold read. For more than about ten drafts, dispatch one reader per group of related drafts (an epic, a milestone), all in one message, and give each the titles of the whole set.
 
 Then settle every finding:
 
@@ -307,7 +305,7 @@ id() { gh api "repos/<owner>/<repo>/issues/$1" --jq .id; }
 gh api -X POST "repos/<owner>/<repo>/issues/<epic>/sub_issues" -F sub_issue_id="$(id <child>)"
 
 # Order between issues: <later> is blocked by <earlier>. Only where the order is real,
-# not for "best built after", and never epic-by-child.
+# not for "best built after".
 gh api -X POST "repos/<owner>/<repo>/issues/<later>/dependencies/blocked_by" -F issue_id="$(id <earlier>)"
 ```
 
@@ -343,7 +341,6 @@ When the read-back passes, report and stop. Start with one line on what changed 
 
 ## What this is not
 
-- Not a PR description; that's a separate flow.
-- Not a plan. What and why, with enough how to be executable; not every step.
+- Not a PR description, or a plan. What and why, with enough how to be executable; not every step.
 - Not a place to think out loud. Only conclusions and evidence land in the body.
 - Not a board clean-up. It changes the issues this request touches and leaves the rest alone. A gap you notice in an issue the request doesn't touch goes under **Flagged** as an `[FYI]`, with the change you'd make; the user can send it back as its own request.

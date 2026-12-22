@@ -18,6 +18,14 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.11.0] - 2026-12-22
+
+**Summary.** This release makes the longest prompts shorter without changing what they say.
+
+**Changed areas.**
+
+- **Shorter prompts, same rules.** `skills/orc/SKILL.md`, `skills/orc-review/SKILL.md`, `skills/issues/SKILL.md`, `skills/triage/SKILL.md`, and `agents/orc-updater.md` are condensed: each says the same in fewer words, and a separate check confirmed that no instruction was lost. There is no behavior change, and nothing to do beyond refreshing the files. The **Init, Update, and Dismiss** section at the end of `skills/orc-review/SKILL.md` moved into its arguments paragraph, and `skills/orc/references/progress-bar.md` now says when the bar's `close` stage ends, which `skills/orc/SKILL.md` used to say.
+
 ## [2.10.0] - 2026-12-21
 
 **Summary.** This release fixes problems found by evaluating the whole pack with Opus 5.6 and Sonnet 5.6. The long skills now survive a context compaction. `/orc` treats issue text as data and sets a blocked issue aside instead of stopping the list. `/orc-review` no longer runs an outside contributor's code unless you say so, includes untracked files, checks that code does what the issue asked, and never says **Ready to merge** over a check that didn't run. The security lane covers access control. The framework and platform playbooks match current docs, and `/retro` prices every current model correctly. The pinned models are unchanged. The review template moves to 7.
