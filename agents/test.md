@@ -1,6 +1,6 @@
 ---
 name: test
-pack: orc-pack@2.9.0
+pack: orc-pack@2.10.0
 description: Run the repo's test suite(s) and report raw results. Use when you need to verify tests pass before or after code changes.
 tools:
   - Bash
