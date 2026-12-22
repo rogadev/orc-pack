@@ -197,7 +197,7 @@ A repo formatter that rewrites a pack file changes it from the kit's, so the nex
 
 ## Phase 5 — Verify
 
-1. **Run the install check.** `node <kit>/skills/update-orc/references/check-install.mjs <kit> <root>/.claude`, adding `--allow <path>` for each file Phase 3 re-applied a local edit to and `--declined <path>` for each piece the user declined. It compares every kit file with the install and must print `RESULT: PASS`. On a failure, fix what it lists and run it again; never report the install done while it fails. Then run the repo's own format check (check mode, never write mode) and confirm it lists no pack file, and run the install check once more if it did. Quote its summary line, and any **Shadowed for you** lines, in the report.
+1. **Run the install check.** `node <kit>/skills/update-orc/references/check-install.mjs <kit> <root>/.claude`, adding `--allow <path>` for each file Phase 3 re-applied a local edit to and `--declined <path>` for each piece the user declined. It compares every kit file with the install and must print `RESULT: PASS`. On a failure, fix what it lists and run it again; never report the install done while it fails. Then run the repo's own format check (check mode, never write mode) and confirm it lists no pack file, and run the install check once more if it did. Quote its summary line, any **Project's own** list, and any **Shadowed for you** lines in the report. **Project's own** names every file under `skills/` and `agents/` that isn't the pack's, such as the review profile, a repo lane, or an extra agent someone added. Those files never fail the check, but Claude Code loads them all the same, so the user should see them.
 2. **Frontmatter parses.** Each agent `.md` and each `SKILL.md` must start with a valid YAML frontmatter block (`---` … `---`) with at least `name` and `description`. A malformed frontmatter block makes Claude Code silently skip the file.
 3. **Agent names match references.** Every agent name the installed skills dispatch resolves to a file under `<root>/.claude/agents/`. A pack agent is never renamed (Phase 3), so a name that doesn't resolve means a file is missing.
 4. **Discoverability.** Skills and agents are picked up when a session starts. Tell the user that `/orc`, `/do`, `/fix`, `/orc-review`, and the agents become available in a **new** Claude Code session (or after reloading), not necessarily mid-session in the one running the install.
@@ -211,6 +211,7 @@ Give them a short, human summary:
 
 - Where you installed (project or global, and the path).
 - The install check's summary line (Phase 5), and anything the user declined.
+- Each file the check lists under **Project's own**: not from the kit, so ask the user to confirm that each belongs there.
 - Each repo file replaced at a pack name, and where its project facts went (Phase 3); the repo workflow you recommended retiring and the user's answer; and each formatter ignore you added (Phase 4.6).
 - Each **Shadowed for you** line from the check: a personal skill in `~/.claude/skills/` that runs instead of the project's for this user, with the fix (update or remove the personal copy).
 - Fallow status (Phase 4.5): installed at the vetted version, declined, or held back because the vet didn't PASS — and the `dependency-vetter` verdict if you ran it.

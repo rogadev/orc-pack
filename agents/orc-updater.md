@@ -48,5 +48,5 @@ End with a short, point-first report:
 - **Migrations** — each in-range Update steps or breaking-change item and how you satisfied it, plus the installed and latest fallow versions for the dispatcher's vet.
 - **Conflicts** — anything that needed a judgement call.
 - **Provenance** — the file updated and what it now records.
-- **Residual** — any file that does not match the target kit and why, or "none", with the install check's output quoted.
+- **Residual** — any file that does not match the target kit and why, or "none", with the install check's output quoted, its **Project's own** list included.
 - **Assumptions** — judgement calls you made, or "none".
