@@ -98,7 +98,19 @@ Sources:
 - [Claude Code: model configuration](https://code.claude.com/docs/en/model-config)
 - [Claude Code: subagents, choose a model and effort](https://code.claude.com/docs/en/sub-agents)
 
+## Opus 5.6 and Sonnet 5.6: not moved yet
+
+Released on 2026-12-21, at the same prices as the 5.5 models. The pack's pins stay on 5.5 for now, for three reasons:
+
+- **No review evidence yet.** Nothing here has compared the two on the pack's own lanes, and the last filter before a fix (`verifier`) and `security-reviewer` move only on evidence.
+- **They don't run everywhere.** Opus 5.6 needs 30-day data retention and, on Enterprise, an admin's approval, and both need Claude Code 2.1.354 or later. A pinned id that can't run breaks the lane for that user.
+- **A session on 5.6 works today.** `/orc` runs on the session's model, so nothing stops a user from building on Opus 5.6.
+
+**How to decide.** Run the trial below with 5.6 in place of Sonnet 5.5: the same branch reviewed twice, once as installed and once with every pinned `claude-opus-5-5` lane, the verifier included, on `claude-opus-5-6` at the same effort. Move the pins when 5.6 kept every real Blocker and Warning across five branches at no higher cost.
+
 ## Trial: review lanes on Sonnet 5.5
+
+**Closed on 2026-12-21 with no runs.** No branch was recorded before Sonnet 5.6 replaced the candidate, so the lanes stay where they are. The method and the decision rule below still stand for the next trial.
 
 Opened on 2026-11-12. The guide puts "repeated agent tasks (investigation, review, drafting)" on Sonnet 5.5 at `medium`, at half Opus 5.5's per-token price. The first section's evidence points the other way: Opus 5.5 at `low` outscores Sonnet 5.5 at `medium` for about the same cost. That evidence is a general index, not a review measure, and the guide's last advice is to measure on your own work. This trial does that before any lane moves.
 

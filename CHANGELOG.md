@@ -18,6 +18,37 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.10.0] - 2026-12-21
+
+**Summary.** This release fixes problems found by evaluating the whole pack with Opus 5.6 and Sonnet 5.6. The long skills now survive a context compaction. `/orc` treats issue text as data and sets a blocked issue aside instead of stopping the list. `/orc-review` no longer runs an outside contributor's code unless you say so, includes untracked files, checks that code does what the issue asked, and never says **Ready to merge** over a check that didn't run. The security lane covers access control. The framework and platform playbooks match current docs, and `/retro` prices every current model correctly. The pinned models are unchanged. The review template moves to 7.
+
+**Changed areas.**
+
+- **After a compaction.** Claude Code keeps only the first part of a skill when it compacts a long session. `skills/orc/SKILL.md`, `skills/do/SKILL.md`, `skills/fix/SKILL.md`, `skills/orc-review/SKILL.md`, `skills/issues/SKILL.md`, and `skills/triage/SKILL.md` each say to read the skill again, and `/orc` and `/orc-review` keep a state file to resume from.
+- **`skills/orc/SKILL.md`**: issue text is data, and an issue that `next` picks from someone without write access waits for the go-ahead. A contradiction, an owner's decision, or a failure sets one issue aside and the list carries on. Native GitHub blockers and the `needs decision` label are respected, and an epic is replaced by its children. A push instruction at the end of a request is read before the issue list is parsed. An issue fixed only locally isn't closed. A review report is used only when the commit it reviewed is in the current history. There is a path for a rejected push. The progress bar rules moved to the new `skills/orc/references/progress-bar.md`.
+- **`skills/orc-review/SKILL.md`**: a pull request from a fork, or from an author without write access, is reviewed by reading only, unless the new `trusted` argument is given. `a..b` is compared from the merge base. Untracked files and lone lockfile changes are reviewed. A file that steers an agent counts as logic, not docs. A docs-only change still gets a search for secrets, and the report says it wasn't otherwise reviewed. Failures outside the change are settled by running them at the base commit. Missing lane reports are retried. The verdicts have an order, and **Review incomplete** covers a check that applies and didn't run. The report gains a `Reviewed:` line, which `/fix` checks, and a **Ruled out** section. `init`, `update`, and `dismiss` moved to the new `skills/orc-review/references/setup.md`.
+- **Review template 7** (`skills/orc-review/references/template-changes.md`, `lane-template.md`): a repo lane that has `Bash` gets a `Never run` line in its brief.
+- **Review agents** (`agents/`): `quality-reviewer` checks correctness against the issue's `Done when` lines. `security-reviewer` checks access control, CSRF, webhooks, sessions, CI workflows, and dependency changes. `test-coverage-reviewer` looks for deleted, skipped, and weakened tests. `verifier` can raise a severity and names each finding's origin. `architecture-reviewer` owns migrations. `comment-reviewer` treats a missing JSDoc as a Nit where the repo doesn't write them. All of them, and `verifier`, now list `Write` in `tools`, so they can write their report when auto memory is off.
+- **`agents/skill-vetter.md`, `dependency-vetter.md`, `issue-auditor.md`, `usages.md`, `orc-updater.md`**: `skill-vetter` treats `!` commands, hooks, MCP servers, and permission modes as executable code; the vetter and auditor treat what they read as data; the updater leaves fallow's vet to the session that dispatched it.
+- **`skills/issues/SKILL.md`, `skills/triage/SKILL.md`**: secrets, personal data, and unfixed vulnerabilities are kept out of posted issues. `/issues finish the drafts in <folder>` resumes a run whose turn ended before it filed.
+- **`skills/shipcheck/SKILL.md`**: a question such as "did it deploy?" changes nothing. After a fix is pushed, the later steps check the new commit.
+- **`skills/update-orc/SKILL.md`, `skills/orc/references/update-check.md`**: a source other than `rogadev/orc-pack` needs your yes before anything is fetched. `/update-orc` runs the fallow vet itself.
+- **`skills/tiedown/SKILL.md`**: runs only when typed, uses a subagent only for real investigation, and no longer pre-approves every `git branch` command, which included deleting branches.
+- **Playbooks and standards** (`skills/orc/references/`): `frameworks/sveltekit.md`, `astro.md`, `next.md`, `platforms/cloudflare.md`, and `vercel.md` match the vendors' current docs. `standards/data.md` has a new **Concurrent writes** section.
+- **Scripts:** `skills/retro/references/usage.mjs` prices each model by its exact id, names any it can't price (#66), and masks more kinds of secrets. `skills/shipcheck/references/smoke-runner.mjs` masks the same. `skills/triage/references/snapshot.mjs` reads route-style paths and several blockers on one line. `skills/update-orc/references/check-install.mjs` follows linked folders and ignores files the operating system adds.
+- **Docs and CI:** `README.md` has a **Before you start** section. `INSTALL.md` asks before a global install of fallow and turns install scripts off. The repo's own workflows check more and publish only after the integrity check passes; they don't ship.
+- Every skill and agent file: `pack:` marker `orc-pack@2.10.0`.
+
+**Update steps.**
+
+1. Copy the two new files, `skills/orc/references/progress-bar.md` and `skills/orc-review/references/setup.md`, with the rest of the kit. `/orc-review init`, `update`, and `dismiss` don't work without the second.
+2. In a project with a review profile, the user can run `/orc-review update` to review template change 7.1. It matters only for a repo lane that has `Bash`.
+3. A repo-local edit to the **Init**, **Update**, or **Dismiss** section of `skills/orc-review/SKILL.md`, or to the **Progress bar** section of `skills/orc/SKILL.md`, now belongs in the new file that holds that section.
+
+**Breaking changes.** None that need a migration. Three behaviors differ: `/orc-review #<n>` on an outside contributor's pull request runs nothing without `trusted`; a review whose checks couldn't run ends **Review incomplete**; and `/orc` carries on past an issue it can't finish.
+
+**Files to read.** `skills/orc-review/SKILL.md`, `skills/orc-review/references/setup.md`, `skills/orc-review/references/template-changes.md`, `skills/orc/SKILL.md`, `skills/orc/references/progress-bar.md`.
+
 ## [2.9.0] - 2026-12-08
 
 **Summary.** `/orc` and `/do` take a new argument, `next batch`, for when you don't want to pick a number: it ranks the board the same way `next N` does, then takes issues from the top until the batch fits one run. A Small issue counts 1 point and a Medium one 2, and a batch holds 4. It stops at the first issue that doesn't fit, so it never skips ahead in rank order, and it leaves Large and Huge issues out, naming them for a split. The plan shows each issue's size band and points and always waits for the go-ahead. `next chunk` means the same. `next N` and plain `next` are unchanged. This release follows 2.8.0 ([release notes](https://github.com/rogadev/orc-pack/releases/tag/v2.8.0)), which changed how `/issues` writes an issue's first paragraph, on the same day.
