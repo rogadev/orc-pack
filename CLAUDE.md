@@ -60,7 +60,7 @@ However a release goes out, leave the guard nothing to fix before the PR, so the
 - **Sonnet 5.5** (`claude-sonnet-5-5`, `effort: high`) — `test-coverage-reviewer` only. Whether logic is tested is a mechanical, recall-heavy question, and the Opus 5.5 verifier filters its false positives.
 - **Opus 5.5** (`claude-opus-5-5`) — every other agent, with `effort` as the cost control:
   - `high` — `security-reviewer`, `skill-vetter`, `dependency-vetter`, `orc-updater`: security work, plus jobs that run too rarely for effort to matter to cost. Also `issue-auditor`, the cold read `/issues` runs once before it files: it is the only review an issue gets before an agent builds it. And `verifier`: it is the last filter before a fix, the work Anthropic's effort guide describes for `high` ("work where verification matters"), and it runs once per review round, so the extra effort barely shows in cost.
-  - `medium` (Opus 5.5's default) — `setup-auditor`, `quality-reviewer`, `architecture-reviewer`, `ui-reviewer`: the review judgement that decides code quality and design, which is the pack's top priority.
+  - `medium` (Opus 5.5's default) — `setup-auditor`, `quality-reviewer`, `architecture-reviewer`, `ui-reviewer`, `change-reviewer`: the review judgement that decides code quality and design, which is the pack's top priority.
   - `low` — `comment-reviewer`: a narrow rubric.
 - **Fable 5.2** — not used. At $8 and $40 per million tokens it costs twice as much as Opus 5.5, and Anthropic's guide reserves it for work Opus 5.5 at `high` still gets wrong. No lane here needs effort past `high`.
 

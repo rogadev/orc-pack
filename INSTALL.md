@@ -51,6 +51,7 @@ orc-pack/
 │       └── references/     ← check-install.mjs, the install check every install, update, and /orc-review init ends with
 └── agents/
     ├── architecture-reviewer.md
+    ├── change-reviewer.md
     ├── comment-reviewer.md
     ├── dependency-vetter.md
     ├── fallow.md

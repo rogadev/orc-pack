@@ -98,6 +98,12 @@ Sources:
 - [Claude Code: model configuration](https://code.claude.com/docs/en/model-config)
 - [Claude Code: subagents, choose a model and effort](https://code.claude.com/docs/en/sub-agents)
 
+## The whole-change lane
+
+`change-reviewer`, added in 2.11.0, runs on Opus 5.5 at `medium`, the same tier as `quality-reviewer`. It reads the whole change for defects that fall between the specialist lanes. The closest comparable design is Kodus's "heavy" review mode, a generalist beside nine specialists followed by verification: with Opus 5.5 it found 89 of 250 known bugs, against 73 for one generalist alone ([results](https://kodus.io/en/claude-vs-gpt/)). That compares heavy mode with a lone generalist, on 30 pull requests run once, so it doesn't show what a generalist adds to specialists. Treat the gain as a hypothesis until this pack measures it.
+
+Small changes and `quick` reviews skip the lane, because review cost on small changes was already a concern (#35). Move it to `high` only on a measured gain: compare the lane's raised and kept counts in the plan lines, and count the kept findings that no other lane raised.
+
 ## Opus 5.6 and Sonnet 5.6: not moved yet
 
 Released on 2026-12-21, at the same prices as the 5.5 models. The pack's pins stay on 5.5 for now, for three reasons:
