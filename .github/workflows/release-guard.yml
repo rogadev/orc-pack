@@ -4,18 +4,18 @@ name: Release guard
 # changes, so nothing ships until that field moves. This guard runs on PRs into
 # main (the dev -> main flow) and, as a safety net, on direct pushes to main:
 #
-#   1. If skills/ or agents/ changed without a version bump, bump the patch
-#      version in plugin.json.
+#   1. If skills/ or agents/ changed since the latest release and plugin.json's
+#      version isn't greater than that release's, bump it to the next patch.
 #   2. Sync every per-file `pack: orc-pack@x.y.z` marker to the manifest.
 #   3. Run Prettier over the repo.
 #   4. Commit and push the fixes to the branch under review, so the merge
 #      proceeds with them included.
-#   5. Require a CHANGELOG.md section for the final version. This runs on PRs
-#      into main too, so a missing update map is caught before merge.
-#   6. On main only: if no `vX.Y.Z` tag exists for the final version, tag it and
-#      publish a GitHub release whose body is that changelog section verbatim.
-#      This is what turns "the version changed" into a visible release, and the
-#      release body is the update map `/update-orc` reads.
+#   5. Require a CHANGELOG.md section with content for the final version. This
+#      runs on PRs into main too, so a missing update map is caught before merge.
+#   6. On main only: run the pack integrity check on the final commit, and only
+#      when it passes, and no `vX.Y.Z` tag exists, tag it and publish a GitHub
+#      release whose body is that changelog section verbatim. The release body
+#      is the update map `/update-orc` reads.
 #
 # Anything that can't be auto-fixed (for example a file Prettier can't parse)
 # fails the job: red check, no merge until it's fixed.
@@ -26,6 +26,10 @@ name: Release guard
 # someone clicks "Approve workflows to run"; an app's push starts them like any
 # other push. That re-run finds nothing to fix, passes, and stops, and the
 # "Refuse to push a second fix" check below ends any loop.
+#
+# Actions are pinned to commits and Prettier to an exact version, because these
+# jobs can write to the repo and publish what every plugin user installs. A
+# write token exists only in the steps that push or publish.
 
 on:
   pull_request:
@@ -35,7 +39,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-guard-${{ github.event.pull_request.head.ref || github.ref }}
@@ -44,6 +48,8 @@ concurrency:
 jobs:
   guard:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     # Skip bot pushes (loop guard) and fork PRs: the auto-fix push needs write
     # access to the head branch, and running this job against branches from
     # outside the repo would execute the guard over untrusted content while
@@ -52,65 +58,53 @@ jobs:
       github.actor != 'github-actions[bot]' &&
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.final.outputs.sha }}
+      notes: ${{ steps.final.outputs.notes }}
     steps:
-      - name: Mint the release app's token
-        id: app-token
-        if: vars.RELEASE_APP_CLIENT_ID != ''
-        uses: actions/create-github-app-token@v3.3.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token || github.token }}
+          persist-credentials: false
 
       - name: Bump version if pack content changed without one
-        # Event context enters the script only through env, never inline
-        # ${{ }} interpolation — branch names and event fields are data here,
-        # not shell source.
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE_SHA: ${{ github.event.before }}
+        id: version
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            BASE=$(git merge-base HEAD "origin/$BASE_REF")
-          else
-            BASE="$BEFORE_SHA"
-            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-              BASE=$(git rev-parse HEAD^)
+          VER=$(jq -r .version .claude-plugin/plugin.json)
+          if ! [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::plugin.json version '$VER' is not a plain x.y.z version"
+            exit 1
+          fi
+
+          # The latest release is the baseline, not the PR's base: main can hold
+          # content that never shipped, and a version can be edited backward.
+          LAST=$(git tag --list 'v*' | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | sort -V | tail -n 1)
+          if [ -n "$LAST" ] && ! git diff --quiet "v$LAST...HEAD" -- skills agents; then
+            NEWEST=$(printf '%s\n' "$LAST" "$VER" | sort -V | tail -n 1)
+            if [ "$VER" = "$LAST" ] || [ "$NEWEST" = "$LAST" ]; then
+              IFS=. read -r MAJ MIN PAT <<< "$LAST"
+              echo "Pack content changed since v$LAST, but the version is $VER: bumping."
+              VER="$MAJ.$MIN.$((PAT + 1))"
+              jq --arg v "$VER" '.version = $v' .claude-plugin/plugin.json > plugin.json.tmp
+              mv plugin.json.tmp .claude-plugin/plugin.json
             fi
           fi
 
-          NEW_VER=$(jq -r .version .claude-plugin/plugin.json)
-          if ! [[ "$NEW_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::plugin.json version '$NEW_VER' is not a plain x.y.z version"
-            exit 1
-          fi
-          BASE_VER=$(git show "$BASE:.claude-plugin/plugin.json" 2>/dev/null | jq -r .version || echo "")
-          CONTENT_CHANGED=$(git diff --name-only "$BASE" HEAD -- skills agents | head -1)
-
-          if [ -n "$CONTENT_CHANGED" ] && [ "$NEW_VER" = "$BASE_VER" ]; then
-            IFS=. read -r MAJ MIN PAT <<< "$NEW_VER"
-            NEW_VER="$MAJ.$MIN.$((PAT + 1))"
-            jq --arg v "$NEW_VER" '.version = $v' .claude-plugin/plugin.json > plugin.json.tmp
-            mv plugin.json.tmp .claude-plugin/plugin.json
-            echo "Pack content changed without a version bump — auto-bumping to $NEW_VER"
-          fi
-
-          # NEW_VER is validated as ^[0-9]+\.[0-9]+\.[0-9]+$ above, so it is
-          # safe to place inside the sed program.
-          sed -i "s/^pack: orc-pack@.*/pack: orc-pack@$NEW_VER/" skills/*/SKILL.md agents/*.md
-          echo "PACK_VERSION=$NEW_VER" >> "$GITHUB_ENV"
+          # VER is validated as digits and dots above, so it is safe to place
+          # inside the sed program.
+          sed -i "s/^pack: orc-pack@.*/pack: orc-pack@$VER/" skills/*/SKILL.md agents/*.md
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Format (fails the job on files Prettier cannot parse)
-        run: npx --yes prettier@3 --write .
+        run: npx --yes prettier@3.10.3 --write .
 
-      - name: Commit and push fixes
+      - name: Commit fixes
+        id: fix
+        env:
+          PACK_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           if git diff --quiet; then
@@ -121,18 +115,41 @@ jobs:
           # this guard's own fix, so new changes here mean a formatter that
           # doesn't settle, and pushing again would loop.
           if git log -1 --format=%s | grep -q '^chore: version .* auto bump/sync and formatting$'; then
-            echo "::error::The guard's own fix commit still needs changes. Run 'npx prettier@3 --write .' locally and commit the result."
+            echo "::error::The guard's own fix commit still needs changes. Run 'npx prettier@3.10.3 --write .' locally and commit the result."
             exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "chore: version $PACK_VERSION — auto bump/sync and formatting"
-          git push
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Mint the release app's token
+        id: app-token
+        if: steps.fix.outputs.committed == 'true' && vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Push fixes
+        if: steps.fix.outputs.committed == 'true'
+        # Event context enters the script only through env, never inline
+        # ${{ }} interpolation: a branch name is data here, not shell source.
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          PUSH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+        run: |
+          set -euo pipefail
+          git push "https://x-access-token:$PUSH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
 
       - name: Require a changelog entry for this version
         # Runs on PRs into main and on main itself, so a missing update map is
         # caught before merge, not after.
+        id: final
+        env:
+          PACK_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           NOTES="$RUNNER_TEMP/release-notes.md"
@@ -141,25 +158,51 @@ jobs:
             found && index($0, "## [") == 1 && index($0, "## [" v "]") != 1 { exit }
             found { print }
           ' CHANGELOG.md > "$NOTES"
-          if [ ! -s "$NOTES" ]; then
-            echo "::error::CHANGELOG.md has no '## [$PACK_VERSION]' section. Add one (format at the top of CHANGELOG.md) — a release with no update map does not publish."
+          if ! tail -n +2 "$NOTES" | grep -q '[^[:space:]]'; then
+            echo "::error::CHANGELOG.md has no '## [$PACK_VERSION]' section, or the section is empty. Add one (format at the top of CHANGELOG.md): a release with no update map does not publish."
             exit 1
           fi
-          echo "RELEASE_NOTES=$NOTES" >> "$GITHUB_ENV"
+          END="notes-$(openssl rand -hex 16)"
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "notes<<$END"
+            cat "$NOTES"
+            echo "$END"
+          } >> "$GITHUB_OUTPUT"
 
+  integrity:
+    needs: guard
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/pack-integrity.yml
+    with:
+      ref: ${{ needs.guard.outputs.sha }}
+
+  publish:
+    # Only on main (push or manual run), never on the PR branch. Skips silently
+    # when the tag already exists, so re-runs and no-op pushes don't create
+    # duplicate releases.
+    needs: [guard, integrity]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
       - name: Publish GitHub release for the current version
-        # Only on main (push or manual run), never on the PR branch. Skips
-        # silently when the tag already exists, so re-runs and no-op pushes
-        # don't create duplicate releases.
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PACK_VERSION: ${{ needs.guard.outputs.version }}
+          TARGET_SHA: ${{ needs.guard.outputs.sha }}
+          NOTES: ${{ needs.guard.outputs.notes }}
         run: |
           set -euo pipefail
           TAG="v$PACK_VERSION"
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+          # An empty list means the tag is free. A failed call stops the job.
+          REFS=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[].ref')
+          if grep -qx "refs/tags/$TAG" <<< "$REFS"; then
             echo "Release $TAG already exists; nothing to publish."
             exit 0
           fi
-          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "orc-pack $TAG" --notes-file "$RELEASE_NOTES"
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$TAG" --target "$TARGET_SHA" --title "orc-pack $TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
           echo "Published release $TAG"

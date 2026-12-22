@@ -1,18 +1,21 @@
 name: Pack integrity
 
-# The pack's own invariants, checked on every change. The release guard bumps
-# and syncs the version, but nothing verified the four things that silently
-# rot:
+# The pack's own invariants, checked on every change, and again by the release
+# guard before it publishes:
 #
-#   1. Every per-file `pack: orc-pack@x.y.z` marker equals plugin.json's version
-#      (a drift here means a future install cannot recognize the pack's files).
-#   2. Every agent a dispatching skill names exists as a file under agents/ (a renamed
-#      or deleted agent makes orc dispatch a name that does not resolve).
-#   3. Every skill and agent has parseable frontmatter with `name` and
-#      `description` (a malformed block makes Claude Code skip the file in
-#      silence), and each agent's `name` matches its filename.
-#   4. Every standards file and playbook orc-review names exists under
-#      skills/orc/references/ (orc-review passes these paths to its lanes).
+#   1. Every skill and agent has closed frontmatter that parses as YAML, uses
+#      only known keys, and has a `name` that matches its folder or filename and
+#      a `description` within Claude Code's listing limit. Claude Code skips a
+#      malformed file in silence.
+#   2. Every `pack: orc-pack@x.y.z` marker, on line 3, equals plugin.json's
+#      version, or a future install can't recognize the pack's files.
+#   3. Every `model` and `effort` is one the pack has chosen. MODELS below is
+#      that list; docs/model-tiers.md has the reasons. Changing a tier means
+#      changing it here too.
+#   4. Every agent and reference file named under skills/ exists, and /orc-review
+#      names every standard and playbook that ships.
+#   5. The review template's current number has its own section.
+#   6. Every shipped script parses.
 #
 # Failures are hard: this is cheap to fix locally and expensive to ship.
 
@@ -22,6 +25,12 @@ on:
   push:
     branches: [main, dev]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to check. Empty means the one that started the run.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -30,99 +39,122 @@ jobs:
   integrity:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
 
       - name: Check pack integrity
         run: |
           set -euo pipefail
-          fail=0
+          python3 -c 'import yaml' 2>/dev/null || pip install --quiet --break-system-packages pyyaml==6.0.2
+          python3 - <<'PY'
+          import json, re, subprocess, sys
+          from pathlib import Path
 
-          VER=$(jq -r .version .claude-plugin/plugin.json)
-          if ! [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::plugin.json version '$VER' is not a plain x.y.z version"
-            exit 1
-          fi
-          echo "plugin.json version: $VER"
+          import yaml
 
-          FILES=$(printf '%s\n' skills/*/SKILL.md agents/*.md)
+          MODELS = {"haiku", "claude-sonnet-5-5", "claude-opus-5-5"}
+          EFFORTS = {"low", "medium", "high"}
+          KEYS = {
+              "skill": {"name", "pack", "description", "argument-hint", "allowed-tools",
+                        "disable-model-invocation", "model", "effort"},
+              "agent": {"name", "pack", "description", "tools", "model", "effort", "memory"},
+          }
+          DESCRIPTION_LIMIT = 1536
+          errors = []
 
-          # 1. Every pack: marker matches plugin.json.
-          for f in $FILES; do
-            line3=$(sed -n '3p' "$f" | tr -d '\r')
-            if [ "$line3" != "pack: orc-pack@$VER" ]; then
-              echo "::error file=$f,line=3::marker is '$line3', expected 'pack: orc-pack@$VER'"
-              fail=1
-            fi
-          done
+          def error(path, message, line=None):
+              at = f",line={line}" if line else ""
+              errors.append(f"::error file={Path(path).as_posix()}{at}::{message}")
 
-          # 3a. Frontmatter parses with name and description.
-          for f in $FILES; do
-            if [ "$(head -1 "$f" | tr -d '\r')" != "---" ]; then
-              echo "::error file=$f::missing opening frontmatter delimiter"
-              fail=1
-              continue
-            fi
-            fm=$(awk 'NR==1{next} /^---[[:space:]]*$/{exit} {print}' "$f")
-            echo "$fm" | grep -qE '^name:[[:space:]]*[^[:space:]]' ||
-              { echo "::error file=$f::frontmatter is missing a non-empty name"; fail=1; }
-            echo "$fm" | grep -qE '^description:[[:space:]]*[^[:space:]]' ||
-              { echo "::error file=$f::frontmatter is missing a non-empty description"; fail=1; }
-          done
+          def read(path):
+              return Path(path).read_text(encoding="utf-8").replace("\r\n", "\n")
 
-          # 3b. Each agent's name matches its filename.
-          for f in agents/*.md; do
-            base=$(basename "$f" .md)
-            nm=$(awk 'NR==1{next} /^---[[:space:]]*$/{exit} {print}' "$f" |
-              sed -n 's/^name:[[:space:]]*//p' | tr -d '\r')
-            if [ "$nm" != "$base" ]; then
-              echo "::error file=$f::name '$nm' does not match filename '$base'"
-              fail=1
-            fi
-          done
+          version = json.loads(read(".claude-plugin/plugin.json"))["version"]
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              sys.exit(f"::error::plugin.json version '{version}' is not a plain x.y.z version")
 
-          # 2. Every agent a skill names resolves to a file. Agent-looking
-          # backticked tokens end in a known role suffix or are a known role word.
-          refs=$(grep -hoE '`[a-z][a-z0-9-]*`' skills/orc/SKILL.md skills/do/SKILL.md skills/fix/SKILL.md skills/update-orc/SKILL.md skills/shipcheck/SKILL.md skills/orc-review/SKILL.md skills/retro/SKILL.md skills/tiedown/SKILL.md skills/issues/SKILL.md skills/triage/SKILL.md | tr -d '`' | sort -u)
-          for name in $refs; do
-            case "$name" in
-              *-reviewer | *-auditor | *-vetter | *-updater | verifier | fallow | lint | typecheck | test | usages) ;;
-              *) continue ;;
-            esac
-            if [ ! -f "agents/$name.md" ]; then
-              echo "::error::a skill names agent '$name' but agents/$name.md does not exist"
-              fail=1
-            fi
-          done
+          skills = sorted(Path("skills").glob("*/SKILL.md"))
+          agents = sorted(Path("agents").glob("*.md"))
+          for folder in Path("skills").iterdir():
+              if folder.is_dir() and folder / "SKILL.md" not in skills:
+                  error(folder, "skill folder has no SKILL.md")
 
-          # 4. Every reference file orc-review names exists, and orc's update check.
-          # orc-review hands these paths to its lanes; a missing one silently drops
-          # a standard.
-          REF_ROOT=skills/orc/references
-          prefs=$(grep -hoE '`(standards|frameworks|platforms)/[a-z0-9-]+\.md`' skills/orc-review/SKILL.md | tr -d '`' | sort -u)
-          for ref in $prefs update-check.md; do
-            if [ ! -f "$REF_ROOT/$ref" ]; then
-              echo "::error file=skills/orc-review/SKILL.md::names reference '$ref' but $REF_ROOT/$ref does not exist"
-              fail=1
-            fi
-          done
+          # 1 to 3. Frontmatter.
+          for path in skills + agents:
+              kind = "skill" if path in skills else "agent"
+              expected = path.parent.name if kind == "skill" else path.stem
+              text = read(path)
+              block = re.match(r"---\n(.*?)\n---(?:\n|$)", text, re.S)
+              if not block:
+                  error(path, "frontmatter has no opening or closing '---'", 1)
+                  continue
+              try:
+                  meta = yaml.safe_load(block[1])
+              except yaml.YAMLError as problem:
+                  error(path, "frontmatter is not valid YAML: " + " ".join(str(problem).split()), 1)
+                  continue
+              if not isinstance(meta, dict):
+                  error(path, "frontmatter is not a set of keys", 1)
+                  continue
+              for key in meta.keys() - KEYS[kind]:
+                  error(path, f"unknown {kind} frontmatter key '{key}'", 1)
+              if meta.get("name") != expected:
+                  error(path, f"name '{meta.get('name')}' does not match '{expected}'", 2)
+              if text.split("\n")[2] != f"pack: orc-pack@{version}":
+                  error(path, f"line 3 is not 'pack: orc-pack@{version}'", 3)
+              description = meta.get("description")
+              if not isinstance(description, str) or not description.strip():
+                  error(path, "description is missing or is not text", 4)
+              elif len(description) > DESCRIPTION_LIMIT:
+                  error(path, f"description is {len(description)} characters; the limit is {DESCRIPTION_LIMIT}", 4)
+              if (kind == "agent" or "model" in meta) and meta.get("model") not in MODELS:
+                  error(path, f"model '{meta.get('model')}' is not one the pack uses")
+              if "effort" in meta and meta["effort"] not in EFFORTS:
+                  error(path, f"effort '{meta['effort']}' is not one the pack uses")
 
-          # 5. The review template's current number has its own section, so a
-          # refresh can always find the notes for the version it is told about.
-          TC=skills/orc-review/references/template-changes.md
-          TNUM=$(grep -oE '^\*\*Current review template: [0-9]+\.\*\*' "$TC" | grep -oE '[0-9]+' || true)
-          if [ -z "$TNUM" ]; then
-            echo "::error file=$TC::no '**Current review template: <n>.**' line"
-            fail=1
-          elif [ "$TNUM" -gt 1 ] && ! grep -qE "^## Template $TNUM( |$)" "$TC"; then
-            echo "::error file=$TC::current review template is $TNUM but there is no '## Template $TNUM' section"
-            fail=1
-          fi
+          # 4. Named agents and reference files. An agent name is a backticked
+          # token with a known role suffix, or a known role word.
+          agent_names = {path.stem for path in agents}
+          role = re.compile(r"`((?:[a-z0-9]+-)+(?:reviewer|auditor|vetter|updater)|verifier|fallow|lint|typecheck|test|usages)`")
+          reference = re.compile(r"(?:(?:skills|\.\.)/([a-z-]+)/)?references/((?:[a-z0-9-]+/)*[a-z0-9-]+\.(?:md|mjs))")
+          for path in sorted(Path("skills").rglob("*.md")):
+              skill = path.parts[1]
+              text = read(path)
+              for name in sorted(set(role.findall(text)) - agent_names):
+                  error(path, f"names agent '{name}', but agents/{name}.md does not exist")
+              for owner, file in sorted(set(reference.findall(text))):
+                  target = Path("skills") / (owner or skill) / "references" / file
+                  if (owner or skill) in {p.parent.name for p in skills} and not target.is_file():
+                      error(path, f"names '{target.as_posix()}', which does not exist")
 
-          if [ "$fail" -ne 0 ]; then
-            echo "::error::Pack integrity check failed."
-            exit 1
-          fi
-          echo "Pack integrity OK (version $VER)."
+          root = Path("skills/orc/references")
+          review = "skills/orc-review/SKILL.md"
+          named = set(re.findall(r"`((?:standards|frameworks|platforms)/[a-z0-9-]+\.md)`", read(review)))
+          shipped = {p.relative_to(root).as_posix() for p in root.glob("*/*.md")}
+          for file in sorted(named - shipped):
+              error(review, f"names '{file}', which is not in {root.as_posix()}")
+          for file in sorted(shipped - named):
+              error(root / file, "ships, but /orc-review never names it, so no lane reads it")
+
+          # 5. The review template.
+          changes = "skills/orc-review/references/template-changes.md"
+          number = re.search(r"^\*\*Current review template: (\d+)\.\*\*", read(changes), re.M)
+          if not number:
+              error(changes, "no '**Current review template: <n>.**' line")
+          elif int(number[1]) > 1 and not re.search(rf"^## Template {number[1]}\b", read(changes), re.M):
+              error(changes, f"current review template is {number[1]}, but there is no '## Template {number[1]}' section")
+
+          # 6. Scripts.
+          for script in sorted(Path("skills").rglob("*.mjs")):
+              check = subprocess.run(["node", "--check", str(script)], capture_output=True, text=True)
+              if check.returncode:
+                  error(script, "does not parse: " + " ".join(check.stderr.split())[:300])
+
+          print("\n".join(errors) or f"Pack integrity OK (version {version}, {len(skills)} skills, {len(agents)} agents).")
+          sys.exit(bool(errors))
+          PY
 
       # A reminder, never a failure: a change to the review template on its way
       # to main should either bump the review template number in
