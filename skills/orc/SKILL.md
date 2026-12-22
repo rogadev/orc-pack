@@ -53,7 +53,7 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 5. **Too vague to test is a question.** If you can't write acceptance criteria for an item, ask the owner rather than guessing.
 6. **Don't file an issue** unless the owner says to (for example "file it" in the text). If they do, file it with `/issues` from the brief before building, and from then on it's that issue. A review's **file** decisions are already approved: **Fixing review findings** files them.
 
-**The text is the go-ahead,** so don't ask whether to proceed. In step 2, show the brief's items as the plan in a short message, then start building in the same turn. End the turn before building only for a question in item 5, or for one of the reasons step 3 lists for setting an issue aside; any other doubt about scope goes in the plan message as the reading you chose, so the owner can correct it while you build. Commits carry no `Closes` or `Refs` line unless an issue was filed.
+**The text is the go-ahead,** so don't ask whether to proceed. In step 2, show the brief's items as the plan in a short message, then start building in the same turn. End the turn before building only for a question in item 5, or for one of the reasons step 3 lists for setting an issue aside; any other doubt about scope goes in the plan message as the reading you chose, so the owner can correct it while you build. Commits carry no `Closes` or `Refs` line unless an issue was filed or the review tied the finding to one (**Tracked findings**).
 
 ### Fixing review findings
 
@@ -68,14 +68,23 @@ The text is the issue. Treat it exactly like one from here on, with these differ
 
 Both scopes include the findings marked `(pre-existing)`: the review checked them. Fix each where it is, in a commit of its own, and sweep only its own file for the same kind.
 
+**Tracked findings.** The review tags a finding that matches an issue. A request that names items takes exactly those, whatever their tags; at either scope:
+
+- **`tracked in #<n>` or `regression of #<n>`:** fix it at every severity, even a Nit you'd skip as taste, because the owner already judged it worth doing. When a tracked finding's fix turns out to be a redesign, comment that on its issue instead of filing another.
+- **`left to #<n>` or `declined in #<n>`:** skip it, with that reason in the triage.
+
+**Before the first fix, check each open issue the report tags again,** because the board may have moved: run the readiness test in `/orc-review`'s **Match the board** on the issue now (`gh issue view <n> --json state,body,labels,assignees,comments`), the open pull requests (`gh pr list`), and each `Blocked by` issue. When one is now closed or not ready, skip its findings and its **build** decision, and report them as `left to #<n>` with the reason.
+
+A fix for a tracked or regression finding carries `Refs #<n>` in its commit, or `Closes #<n>` when it makes every `Done when` line of an open issue hold, as step 3's **Commit** item says.
+
 At every scope, named items included, a finding the code shows is false gets no change: list it as `not a defect`, with why.
 
 **Decisions.** The review has already decided its open items. At either of those two scopes, also carry out every **Decisions** entry as recommended, by its tag:
 
-- **build:** build it like a finding.
+- **build:** build it like a finding. **build: finish #<n>** works that issue as list mode does: its `Done when` lines are the contract, the plan gives each its test, and it gets its own commit.
 - **file:** file every one with the `issues` skill in one unattended run, from the entries' titles, evidence, sizes, and repos. An entry that names an existing issue gets linked in the report, not filed.
 - **run:** after the fixes, run the command, unless the profile's **Never run** lists it or it would lose data, spend money, or need a person: then carry it into your report as an owner item, with the command and why. Fix a failure the reviewed range or your fixes caused, and report any other. Commit nothing the check itself wrote unless the repo commits that output.
-- **issue:** comment on, close, or reopen the issue as written, with the push (**When the owner says push**); until then, list it in the report as waiting on the push. Close one only after checking its `Done when` lines yourself, as step 1 does.
+- **issue:** comment on, close, or reopen the issue as written, with the push (**When the owner says push**); until then, list it in the report as waiting on the push. Close one only after checking its `Done when` lines yourself, as step 1 does. A comment for a `left to #<n>` finding waits for the push like the rest, but a run that makes no commits posts it before the report, because no push will follow.
 
 Re-decide an entry only when the code now contradicts its reason, and say how to reverse your call. Items under **Needs your attention** stay the owner's: carry each into your report with its recommendation; they don't stop the run. **Review notes** and **Ruled out** need nothing. An older report has no **Decisions** section: route each item under its **Needs your attention** as `/orc-review`'s step 4 list does, and act on the result here.
 
@@ -151,7 +160,7 @@ Then, for each issue, give:
 
 Then list the dropped numbers and why.
 
-**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why. List the siblings you found and fixed apart from those counts, each with the finding it came from. List each decision you carried out or re-decided, with how to reverse it: each issue you filed, by number; each check you ran, with its result; and each **issue** action still waiting on the push. Then each owner item, with its recommendation.
+**When the run fixed review findings**, add a tally by the review's severities: how many Blockers, Warnings, and Nits were fixed, and how many of each were left open or marked `not a defect`, with why. List the siblings you found and fixed apart from those counts, each with the finding it came from. List each decision you carried out or re-decided, with how to reverse it: each issue you filed, by number; each check you ran, with its result; and each **issue** action still waiting on the push. List every issue the findings matched, by number: closed, commented on, or left, or which of those the push will do. Then each owner item, with its recommendation.
 
 If this run started the dev server, stop it and confirm its port is free.
 
