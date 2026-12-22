@@ -11,6 +11,7 @@ Paceline only appends steps and never reshapes one, so start small and add the r
   - `id` `land`, `label` `push`, `weight` 1, `stages` `["push", "close"]`.
   - `id` `review`, `label` `review`, `weight` 2, `stages` `["round 1", "fix 1", "round 2"]`.
   - Mark an issue the owner dropped `skipped`, and one you set aside `blocked`, then carry on with the next step.
+- **One branch per change** (`branches.md`): each branch's ready check is part of its issue's `commit` stage, so mark `ready` done once the last branch passes. `land`'s `close` stage covers the comments and the pull requests.
 - **Advance** with `progress_step` as the work moves: an issue's stages as you reach them, then `done` when it commits; `ready` through `check` and `fix`, then done.
 - **At the report**, when the push is still waiting on the owner, leave `land` and `review` pending and set `progress_label` to `push needed`. Don't finish the run: the open bar is how the owner sees that the batch still needs its push.
 - **Push** (at the owner's word, or before the report when the request already said to push): move `land` to `push`, then to `close` while you comment on and close issues, then done; with nothing to close, it's done once the push lands. The review runs in another session, so mark `review` `skipped` and finish. If the owner asks for the review here instead, work `review` as below; when that comes before the push, leave `land` pending until the push.

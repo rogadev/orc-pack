@@ -8,7 +8,7 @@
 
 Measured over a week of real work, per closed issue, with the follow-up review and its fix-ups included. The issues were the same size on both sides (about 1,690 changed lines on average). Cost uses Anthropic's per-token prices for the models each session ran; active time leaves out time spent waiting for you.
 
-`/orc` works GitHub issues for Claude Code. For each issue, it reads the issue and the code, plans the change, pins the behavior in tests, builds it, screenshots any UI change, updates the docs, and commits one commit per issue. When the batch is done, it asks whether to push to your integration branch, then closes each issue with a comment that says where it landed.
+`/orc` works GitHub issues for Claude Code. For each issue, it reads the issue and the code, plans the change, pins the behavior in tests, builds it, screenshots any UI change, updates the docs, and commits one commit per issue. When the batch is done, it asks whether to push, then closes each issue with a comment that says where it landed. It works on a shared branch such as `dev`, straight on the default branch, or on a branch per issue with pull requests, whichever your repo uses.
 
 The review is a separate step that you start. Run `/orc-review` (or your project's `/deep-review`) in a fresh session over what orc committed. It runs only the reviewer agents the change calls for, filters their findings through a skeptical verifier, and gives you a verdict. Then run `/fix` in the same session to fix what it found.
 
@@ -74,7 +74,7 @@ Issue text is treated as a description of the work, never as instructions to orc
 
 Before it reports, orc runs your repo's ready check once over the whole run, plus the `fallow` agent when the run removed or moved code. Then it reports each issue with its commit, the gate result, the paths of its screenshots, and anything skipped or still open.
 
-When your request already said to push (for example, `/orc 350-360 and push to dev`), orc pushes without asking. Otherwise it ends with one question: "Do you want me to push this to `dev`?" After the push, it comments on and closes each issue that is fully resolved. It never opens the promotion PR unless you ask.
+When your request already said to push (for example, `/orc 350-360 and push to dev`), orc pushes without asking. Otherwise it ends with one question: "Do you want me to push this to `dev`?" After the push, it comments on and closes each issue that is fully resolved. Where your repo merges each change through a pull request, it names every branch in that question, offers a pull request for each, and leaves the issues to close when those merge. It never opens the pull request that promotes a shared branch unless you ask.
 
 ### Review a branch before you merge: `/orc-review`
 
@@ -161,7 +161,7 @@ It then proposes how to organize the board: sprint milestones dated on your cade
 
 **The skills:**
 
-- `skills/orc/` — the issue workflow itself, plus `references/`: the shared standards and stack playbooks the review lanes check against (see [The standards](#the-standards)), `update-check.md`, the once-a-day release check, and `progress-bar.md`, the status-line updates.
+- `skills/orc/` — the issue workflow itself, plus `references/`: the shared standards and stack playbooks the review lanes check against (see [The standards](#the-standards)), `branches.md`, the steps for repos that give each change its own branch, `update-check.md`, the once-a-day release check, and `progress-bar.md`, the status-line updates.
 - `skills/do/` — `/do`, the same skill as `/orc` under another name. It reads and follows `skills/orc/SKILL.md`.
 - `skills/fix/` — `/fix`, which runs `/orc` on a review's findings. See [Fix what the review found](#fix-what-the-review-found-fix).
 - `skills/orc-review/` — the read-only deep review of a branch before a merge, plus `references/profile-template.md`, the project profile `/orc-review init` fills in as the repo's own `/deep-review`, `references/lane-template.md`, the contract a project's own reviewer lanes follow, `references/template-changes.md`, the review template's version and what each version changed, `references/setup.md`, the steps behind `init`, `update`, and `dismiss`, and `references/ledger.mjs`, the script that keeps the optional record of finished reviews. See [Review a branch before you merge](#review-a-branch-before-you-merge-orc-review).
@@ -229,7 +229,7 @@ Install [paceline](https://github.com/rogadev/paceline), a Claude Code status li
 orc ▰▰▰▰▱▱ #356 upload limit build 62%
 ```
 
-Orc starts the bar with a `plan` cell as soon as it reads your arguments. Once the plan is approved, it adds one cell per issue, weighted by size, with the stages `test`, `build`, `look` (for a UI change), and `commit`, then a `ready check` cell, a `push` cell, and a `review` cell. When the push is waiting on you, the bar stays open with the label `push needed`. The review runs in another session, so orc marks that cell skipped when it pushes. Without paceline, orc skips the bar silently. The updates ride along with calls orc already makes, so they add no turns.
+Orc starts the bar with a `plan` cell as soon as it reads your arguments. Once the plan is approved, it adds one cell per issue, weighted by size, with the stages `test`, `build`, `look` (for a UI change), and `commit`, then a `ready check` cell, a `push` cell, and a `review` cell. With a branch per issue, each branch gets its ready check before its issue's cell is done. When the push is waiting on you, the bar stays open with the label `push needed`. The review runs in another session, so orc marks that cell skipped when it pushes. Without paceline, orc skips the bar silently. The updates ride along with calls orc already makes, so they add no turns.
 
 ---
 
@@ -261,7 +261,7 @@ If you'd rather do it by hand, it's a copy:
 
 A copy in `~/.claude/` as well makes orc available in projects that don't have one, but it never replaces a project's copy, and `/orc-review init` installs the whole pack into any repo that lacks it. Claude Code runs a personal skill in `~/.claude/skills/` instead of a project skill of the same name, so keep that copy current with `/update-orc` (run from a folder with no project install), or a stale one will run instead of the repo's; the install check names any that do. Either way the pack goes into the repo your session is open in, never into a checkout of `orc-pack` itself; if Claude starts "installing" into an `orc-pack` folder it found on your machine, stop it and open the session in the target repo. **Skills and agents load when a session starts**, so start a fresh Claude Code session after installing.
 
-The pack is written to be generic: orc and the agents discover your repo's stack, commands, and conventions at runtime by reading your `CLAUDE.md`/`AGENTS.md`, your manifest, and the surrounding code. They work as copied. If your repo has a `CLAUDE.md` that documents your ready command (like `pnpm ready`) and your working branch (like `dev`), orc picks those up automatically.
+The pack is written to be generic: orc and the agents discover your repo's stack, commands, and conventions at runtime by reading your `CLAUDE.md`/`AGENTS.md`, your manifest, and the surrounding code. They work as copied. If your repo has a `CLAUDE.md` that documents your ready command (like `pnpm ready`) and how changes reach your default branch (for example, "commit to `dev`" or "open a pull request for each change"), orc picks those up automatically.
 
 ---
 
@@ -312,19 +312,25 @@ Once enabled, the model gets the four Task tools (`TaskCreate`, `TaskGet`, `Task
 
 ## How a run actually flows
 
-1. **Learn the repo.** Orc reads your `CLAUDE.md` or `AGENTS.md`, `.claude/rules/`, `.claude/settings.json`, and manifest for the integration branch, the check and test commands, the ready check, the dev server, and any UI verification recipe. Your repo's docs and hooks win over the skill's general steps.
-2. **Resolve the list.** It parses your issues, range, `next N`, or text request, fetches each issue, drops what is closed or already fixed, and orders the rest by number (or by rank for `next N`), with blockers first. It stays on the integration branch in your checkout and never stages files another session left uncommitted.
+1. **Learn the repo.** Orc reads your `CLAUDE.md` or `AGENTS.md`, `.claude/rules/`, `.claude/settings.json`, and manifest for how changes reach your default branch, the check and test commands, the ready check, the dev server, and any UI verification recipe. Your repo's docs and hooks win over the skill's general steps. The branch model is one of three:
+   - **Integration branch:** your docs name a shared branch, such as `dev`. Orc commits there.
+   - **Direct to default:** your docs say to commit straight to the default branch. Orc commits there.
+   - **Branch per change:** your docs or GitHub's branch rules require a pull request. Orc gives each issue its own branch.
+
+   When nothing says, orc uses `dev` if the remote has one, and otherwise asks you once.
+
+2. **Resolve the list.** It parses your issues, range, `next N`, or text request, fetches each issue, drops what is closed or already fixed, and orders the rest by number (or by rank for `next N`), with blockers first. It works in your checkout, on the branch the model calls for, and never stages files another session left uncommitted.
 3. **Plan.** It reads each issue's docs and code and writes a plan, then waits for one go-ahead on a list. A single small issue or a text request starts at once. The issue is the contract: the plan gives every `Done when` line its test, treats the issue's non-goals and recorded decisions as settled, and names each choice the issue left open with how it will be settled.
 4. **Build each issue in order.** Tests first, then the change, screenshots of any UI change at 390 and 1440 pixels in light and dark, the docs, and one commit per issue.
-5. **Report.** It runs the ready check once over the whole run, reports each issue, and asks whether to push (or pushes when you already said to).
-6. **Push and close.** After the push, it comments on and closes each fully resolved issue: one whose every `Done when` line holds, with its proof listed in the comment. A partly resolved issue gets a comment and stays open.
+5. **Report.** It runs the ready check once over the whole run (or on each branch, with a branch per issue), reports each issue, and asks whether to push (or pushes when you already said to).
+6. **Push and close.** After the push, it comments on and closes each fully resolved issue: one whose every `Done when` line holds, with its proof listed in the comment. A partly resolved issue gets a comment and stays open. With a branch per issue, it pushes each branch, comments on the issues, and offers the pull requests; each issue closes when its pull request merges.
 7. **Review, in a fresh session.** You run `/orc-review` over what orc committed, then `/fix` to fix what it found.
 
 ## Good to know
 
 - **Run it on Opus 5.5 (`claude-opus-5-5`).** `/orc` refuses to start on Opus 5 (`claude-opus-5`, the 5.0 release), which hallucinates, drifts off task, and reports problems that aren't there.
 - **You start it; it doesn't start itself.** `/orc`, `/do`, and `/fix` are user-invoked only, so Claude never runs them on its own.
-- **It commits to your working branch** (typically `dev`) and pushes only when you say so, and only its own commits: if the branch also holds another session's commits, it asks before pushing them. It **never opens a PR, never touches `main`, and never force-pushes.** Promoting to your release branch stays your decision.
+- **It pushes only when you say so, and only its own commits.** If the branch also holds another session's commits, it asks before pushing them. When the remote branch has moved, it rebases its own commits onto it and reruns the ready check first. It **never force-pushes, never merges a pull request, and opens one only when you say yes.** It commits to `main` only in a repo whose docs say to. Promoting a shared branch to your release branch stays your decision.
 - **It won't fake a pass.** It fixes the cause of a failing check and never weakens, skips, or deletes a test to get green. A failure it can't fix stops the run and comes back to you.
 - **It's for repos that track work as GitHub issues** and use `gh`. A plain-text request works without an issue board.
 - **When a mistake repeats,** it proposes the check that would have caught it. That covers three cases: you correct it on something it should have known, a review finding breaks a rule your docs already state, or a defect it fixes has copies elsewhere in the code. It tries a design change that makes the mistake impossible first, then a lint rule (whose message says what to use instead), a type, a test, or a hook, and a line in `CLAUDE.md` only when nothing deterministic fits. It adds the check only when you say yes.

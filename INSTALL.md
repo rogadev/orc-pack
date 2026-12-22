@@ -23,6 +23,7 @@ orc-pack/
 │   │   └── references/     ← the standards and playbooks /orc-review's lanes check against, and the release check
 │   │       ├── update-check.md
 │   │       ├── progress-bar.md
+│   │       ├── branches.md   (/orc's steps when each change gets its own branch)
 │   │       ├── standards/  (code, comments, structure, ui, data, errors)
 │   │       ├── frameworks/ (next, nuxt, sveltekit, astro)
 │   │       └── platforms/  (cloudflare, vercel)
@@ -161,7 +162,7 @@ The `skill-vetter` agent in this pack is exactly the tool for a cautious install
 
 The kit's agents and skill are written to be **project-agnostic**: they discover the repo's stack, commands, and conventions at runtime by reading `CLAUDE.md`/`AGENTS.md`, the manifest, and neighbouring code. So a bare copy already works. But a few quick adaptations make them sharper — do these when the information is readily available:
 
-1. **Confirm the ready command and working branch.** `/orc` runs "the repo's ready check" and commits to "the integration branch". If the repo's `CLAUDE.md`/`AGENTS.md` already state these (for example `pnpm ready`, branch `dev`), the skill will find them, so no edit is needed. If the repo has **no** `CLAUDE.md`/`AGENTS.md` documenting them, consider adding a short note there (not into the skill) so every session benefits. Ask the user before creating or editing repo docs.
+1. **Confirm the ready command and the branch model.** `/orc` runs "the repo's ready check" and follows the way changes reach the default branch: through a shared integration branch, straight to the default branch, or through one branch and pull request per change. If the repo's `CLAUDE.md`/`AGENTS.md` already state these (for example `pnpm ready`, "commit to `dev`"), the skill will find them, so no edit is needed. Without a doc, `/orc` uses a remote `dev` branch, then GitHub's branch rules, then asks. If the repo has **no** `CLAUDE.md`/`AGENTS.md` documenting them, consider adding a short note there (not into the skill) so every session benefits. Ask the user before creating or editing repo docs.
 2. **Install every skill and agent; prune nothing on your own.** The user relies on the whole pack, and a skill that "adds nothing" in your judgment is one they use. Leave a piece out only when the user declines it by name, record it on provenance's `Declined:` line, and pass it to Phase 5's check with `--declined`. A name clash with a personal skill in `~/.claude/` is never a reason to leave one out (Phase 1). Notes for the report:
    - `skills/orc/` and its whole `references/` directory are what `/orc-review` reads the standards from, and `/do` and `/fix` read orc's `SKILL.md`.
    - `agents/fallow.md` stays even on a non-JS/TS repo: it self-skips. Phase 4.5 installs the CLI.
