@@ -1,6 +1,6 @@
 # Review template changes
 
-**Current review template: 7.**
+**Current review template: 8.**
 
 The review template is `profile-template.md` and `lane-template.md` together: the shape of a project's profile and of its repo lanes. Its number moves only when a change would make an existing profile or lane read differently or miss something, which is rare; pack releases that change anything else leave it alone. It is not the pack version.
 
@@ -64,3 +64,11 @@ A profile left as it is still works: the review reads a line that sends an item 
 A profile left as it is still works, and so does a lane, because the brief's line explains itself.
 
 - **7.1 Never run line:** in each repo lane whose tools include `Bash`, add `Never run` (commands you never run) to **Your brief**, as the current `lane-template.md` has it. A lane without `Bash` needs nothing.
+
+## Template 8 (orc-review 2.11.0)
+
+**Summary:** the review leaves out orc-pack's own files by itself, so a profile no longer lists them.
+
+A profile left as it is still works: an entry that repeats the rule, or names a pack path that no longer exists, does nothing.
+
+- **8.1 Pack files in Ignore:** in the profile's **Ignore** section, delete every entry for orc-pack's own files (its skill directories, its agent files, and `.claude/orc-pack.provenance.md`), with any sentence about keeping that list up to date, such as "When an update adds a skill or agent, add it here too". Keep every other entry, a repo lane, the profile, and `.claude/agent-memory/` included. When an entry's glob covers pack files and project files together, such as `.claude/**`, keep it and name it in the report.

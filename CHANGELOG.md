@@ -26,7 +26,15 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 - **A reviewer that reads the whole change.** `/orc-review` splits a change between specialists, and each stays in its own area, so a problem that spans two areas could slip through. The new `agents/change-reviewer.md` (Opus 5.5 at `medium`) reads the change from start to finish for incomplete fixes, resources opened and never released, behavior the old code had and the new code lost, and files that disagree. It runs by default when logic or server code changed and at least two other reviewers run, and with `full` whenever logic or server code changed. It never runs in `quick`, or on a docs-only or tests-only change, so those reviews cost what they did before. Existing profiles work unchanged: the lane runs whether or not a profile names it. The wiring is in `skills/orc-review/SKILL.md` (steps 2, 3, and 4), and new profiles list the agent through `skills/orc-review/references/profile-template.md`.
 - **The install check names every file it finds.** `skills/update-orc/references/check-install.mjs` confirmed the pack's files but said nothing about other skills and agents beside them, so an extra one added by hand or by mistake went unseen. It now lists them under **Project's own** and counts them in the summary line. Your review profile and repo lanes appear there too. The list never fails the check. `INSTALL.md`, `UPDATE.md`, `skills/update-orc/SKILL.md`, `agents/orc-updater.md`, and `skills/orc-review/references/setup.md` now pass the list on to you.
+- **Reviews skip orc-pack's own files.** `/orc-review` now finds the pack's skills, agents, and provenance file in your repo by their `pack:` line and leaves them out of the diff and the usages map, so a pack update is never reviewed as your project's code. A profile no longer lists them under **Ignore**, and a list that has gone stale does no harm. The report says how many pack files the change touched, and names them for an outside contributor's pull request, because anyone can write a `pack:` line. The rule is in `skills/orc-review/SKILL.md` step 1. The review template moves to 8, with one item (8.1) that removes the old entries.
 - **Shorter prompts, same rules.** `skills/orc/SKILL.md`, `skills/orc-review/SKILL.md`, `skills/issues/SKILL.md`, `skills/triage/SKILL.md`, and `agents/orc-updater.md` are condensed: each says the same in fewer words, and a separate check confirmed that no instruction was lost. There is no behavior change, and nothing to do beyond refreshing the files. The **Init, Update, and Dismiss** section at the end of `skills/orc-review/SKILL.md` moved into its arguments paragraph, and `skills/orc/references/progress-bar.md` now says when the bar's `close` stage ends, which `skills/orc/SKILL.md` used to say.
+
+**Update steps.**
+
+1. Refresh the pack's files as usual. `agents/change-reviewer.md` is new.
+2. In a project whose profile lists orc-pack's skills or agents under **Ignore**, run `/orc-review update`. It offers item 8.1, which removes those entries.
+
+**Breaking changes.** None.
 
 ## [2.10.0] - 2026-12-21
 

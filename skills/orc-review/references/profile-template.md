@@ -56,7 +56,7 @@ Each row tells orc-review which surface a path is, and a path may sit in several
 
 ## Ignore
 
-Paths left out of the diff the reviewers read: <generated types, vendored code, build output that is committed, a committed agent-memory directory>.
+Paths left out of the diff the reviewers read: <generated types, vendored code, build output that is committed, a committed agent-memory directory>. Never list orc-pack's skills, agents, or provenance file: the review leaves them out on its own.
 
 ## Architecture
 
