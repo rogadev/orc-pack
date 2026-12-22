@@ -24,6 +24,7 @@ orc-pack/
 │   │       ├── update-check.md
 │   │       ├── progress-bar.md
 │   │       ├── branches.md   (/orc's steps when each change gets its own branch)
+│   │       ├── sessions.md   (/orc and /shipcheck beside other sessions, and /orc in a worktree)
 │   │       ├── standards/  (code, comments, structure, ui, data, errors)
 │   │       ├── frameworks/ (next, nuxt, sveltekit, astro)
 │   │       └── platforms/  (cloudflare, vercel)

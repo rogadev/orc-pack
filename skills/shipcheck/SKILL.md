@@ -20,6 +20,8 @@ You verify that a pushed commit actually shipped: CI is green, the target enviro
 
 Record where you started: the branch, and the commit live now, as `BASELINE` (step 3 says how to read it), before the new deploy can replace it. When step 3's method can't tell yet, use the last successful deployment before `SHA`. End on the branch you started on.
 
+**Other sessions in this checkout.** Tell them before you commit a CI fix here ("shipcheck is pushing a CI fix to `<branch>`"), and before you switch this checkout to a fix branch ("shipcheck is switching this checkout to `fix/<slug>`"). A CI fix on its own branch sends only the second. `../orc/references/sessions.md` says who gets a heads-up and how to send it; when that file is missing, skip this. Send nothing at any other point.
+
 State your verification limits in one line before you start: what you can reach (GitHub, public URLs, local builds) and what needs the user (a VPN, SSO, a private gateway).
 
 ## 1. CI
@@ -29,13 +31,13 @@ State your verification limits in one line before you start: what you can reach 
 3. On a red run, diagnose before you touch anything:
    - `gh run view <id> --log-failed` for the failing job and step.
    - Read the workflow file to get the exact command the step ran, and run that command locally. A local reproduction is the evidence; a log alone is a hypothesis.
-   - **Reproduces locally** → fix it in this session, at its root cause: never weaken, skip, or delete a test to get green. Re-run the command locally until it passes, commit with a subject that names the fix, and push.
+   - **Reproduces locally** → fix it in this session, at its root cause: never weaken, skip, or delete a test to get green. Re-run the command locally until it passes, send the heads-up, commit with a subject that names the fix, and push.
    - **Passes locally and the log points at infrastructure** (runner outage, network timeout, rate limit) → `gh run rerun <id> --failed`.
    - **A missing secret or permission** → that is step 2's failure. Stop and report it; code can't fix it.
 4. A fix pushed to the branch you're checking makes a new commit: set `SHA` to it, and start this step again. Every later step checks the new `SHA`. A fix on a separate `fix/ci-<slug>` branch doesn't deploy: leave `SHA` alone, switch back to the branch you started on, and stop `NOT SHIPPED`, naming the fix branch to merge.
 5. Each fix push or rerun is one attempt. **At most 2.** After the second red run, stop `NOT SHIPPED` with the failing job, the log excerpt, what you tried, and your best hypothesis.
 
-Never force-push, never skip hooks, and never push a fix straight onto `main`, `master`, or `production`: if the pushed branch is one of those, put the fix on a `fix/ci-<slug>` branch instead and report it.
+Never force-push, never skip hooks, and never push a fix straight onto `main`, `master`, or `production`: if the pushed branch is one of those, put the fix on a `fix/ci-<slug>` branch instead, after the heads-up for a switch, and report it.
 
 ## 2. Secrets
 
@@ -107,7 +109,7 @@ A regression is a failed **Expect** line or an always-a-finding defect from step
 
 For each confirmed regression, pick one:
 
-- **Fix branch**, when the cause is in the `BASELINE..SHA` diff (`git diff BASELINE..SHA`) and the repo has tests that can express it. Branch `fix/<slug>` from `SHA`. In this session, using the screenshot paths and the failing step, write a test that reproduces the regression and fails on `SHA` first, then fix it. Run the repo's ready check, commit with a subject naming the fix, push the branch, and switch back to the branch you started on. Never merge it and never deploy it. When the checkout holds uncommitted work, use a separate worktree instead of switching.
+- **Fix branch**, when the cause is in the `BASELINE..SHA` diff (`git diff BASELINE..SHA`) and the repo has tests that can express it. Send the heads-up for a switch, then branch `fix/<slug>` from `SHA`. In this session, using the screenshot paths and the failing step, write a test that reproduces the regression and fails on `SHA` first, then fix it. Run the repo's ready check, commit with a subject naming the fix, push the branch, and switch back to the branch you started on. Never merge it and never deploy it. When the checkout holds uncommitted work, use a separate worktree instead of switching, and send no heads-up.
 - **Issue**, when the cause is unclear, outside the diff, or not testable here. Use the `issues` skill if it is installed, else `gh issue create --body-file`. The body carries the flow, step, width, and theme; the expected and actual result; the screenshot paths; the deployed URL and `SHA`; and a root-cause hypothesis that names the suspect file and the commit in `BASELINE..SHA`, marked as a hypothesis. Search open and closed issues for a duplicate first. On a public repo, leave out private URLs and anything a screenshot shows that isn't test data.
 
 **Attaching screenshots.** `gh` can't upload images. Collect every image you want attached and ask the user once, at the end, before attaching them, because it posts a comment from their account. On a yes: open the issue in Chrome, reproduce the state in another tab, take a fresh screenshot (the IDs expire in minutes), and `upload_image` it into the comment box. Until then, the issue lists the saved paths.

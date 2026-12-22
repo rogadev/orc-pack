@@ -161,7 +161,7 @@ It then proposes how to organize the board: sprint milestones dated on your cade
 
 **The skills:**
 
-- `skills/orc/` — the issue workflow itself, plus `references/`: the shared standards and stack playbooks the review lanes check against (see [The standards](#the-standards)), `branches.md`, the steps for repos that give each change its own branch, `update-check.md`, the once-a-day release check, and `progress-bar.md`, the status-line updates.
+- `skills/orc/` — the issue workflow itself, plus `references/`: the shared standards and stack playbooks the review lanes check against (see [The standards](#the-standards)), `branches.md`, the steps for repos that give each change its own branch, `sessions.md`, how orc works beside other sessions, `update-check.md`, the once-a-day release check, and `progress-bar.md`, the status-line updates.
 - `skills/do/` — `/do`, the same skill as `/orc` under another name. It reads and follows `skills/orc/SKILL.md`.
 - `skills/fix/` — `/fix`, which runs `/orc` on a review's findings. See [Fix what the review found](#fix-what-the-review-found-fix).
 - `skills/orc-review/` — the read-only deep review of a branch before a merge, plus `references/profile-template.md`, the project profile `/orc-review init` fills in as the repo's own `/deep-review`, `references/lane-template.md`, the contract a project's own reviewer lanes follow, `references/template-changes.md`, the review template's version and what each version changed, `references/setup.md`, the steps behind `init`, `update`, and `dismiss`, and `references/ledger.mjs`, the script that keeps the optional record of finished reviews. See [Review a branch before you merge](#review-a-branch-before-you-merge-orc-review).
@@ -325,6 +325,20 @@ Once enabled, the model gets the four Task tools (`TaskCreate`, `TaskGet`, `Task
 5. **Report.** It runs the ready check once over the whole run (or on each branch, with a branch per issue), reports each issue, and asks whether to push (or pushes when you already said to).
 6. **Push and close.** After the push, it comments on and closes each fully resolved issue: one whose every `Done when` line holds, with its proof listed in the comment. A partly resolved issue gets a comment and stays open. With a branch per issue, it pushes each branch, comments on the issues, and offers the pull requests; each issue closes when its pull request merges.
 7. **Review, in a fresh session.** You run `/orc-review` over what orc committed, then `/fix` to fix what it found.
+
+## Running several sessions at once
+
+**In one checkout,** sessions share the same files, staging area, and branch. Orc tells each other session there before it starts building and before it pushes, and `/shipcheck` does the same before it commits a CI fix or switches branches. Each heads-up is one line, nobody waits for a reply, and a message from another session never approves anything. Sessions in other projects, or in worktrees of their own, hear nothing.
+
+**In a worktree of its own,** a session has its own files, so nothing it does gets in another session's way. Start one with a name of your choice, then run orc in it as usual:
+
+```bash
+claude -w csv-export
+```
+
+Orc brings the worktree up to date with your shared or default branch, commits on the worktree's own branch, and lands those commits on the shared branch when you say to push. When the worktree already holds work, it asks before it changes anything. When its commits conflict with what has landed since, it pushes the worktree's branch so the work is safe, and asks. Start the session in the worktree rather than moving into one partway through: after a move, Claude Code refuses many shell commands that use git.
+
+---
 
 ## Good to know
 

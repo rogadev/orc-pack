@@ -51,7 +51,7 @@ Either way, when a check fails, fix the cause. Never weaken, skip, or delete a t
 3. Confirm each issue is still open in the code: `git log <target> --oneline --grep "#<n>"` and a look at the code it names. If it's already fixed, comment with the commit that fixed it, close it, and drop it. When that commit isn't on the remote yet, leave the issue open, drop it, and list it in the report as fixed but not pushed. Already fixed means every one of its `Done when` lines holds in the code, not that a related change landed. In `next N` mode, replace a dropped issue with the next one in rank, so the list still holds N; in `next batch` mode, fill the freed points the same way.
 4. Order the list by issue number, unless one issue blocks another (`blocked by #N`, or a dependency the code shows). In `next N` and `next batch` modes, keep rank order instead, adjusted only for blockers.
 5. An epic (an issue that is a checklist of others, or has sub-issues) isn't built itself: put its open children in its place, in its order, and show them in the plan, which then waits for the go-ahead. After the push, close the epic only when every child is closed and its own `Done when` lines hold.
-6. Work on the target branch in this checkout: no new branch (except in the branch-per-change model) and no worktree. Leave files that another session left uncommitted alone, and never stage them.
+6. Work on the target branch in this checkout: no new branch (except in the branch-per-change model) and no new worktree. When this session already runs in a linked worktree (`git rev-parse --path-format=absolute --git-dir --git-common-dir` prints two different folders), follow **`/orc` in a linked worktree** in `references/sessions.md` instead. Leave files that another session left uncommitted alone, and never stage them.
 
 ### Working a text request
 
@@ -142,6 +142,8 @@ With one small issue, unless `next batch` chose it (you set the scope, not the o
 
 ## 3. Build each issue in order
 
+Before the first change, send each other session in this checkout a one-line heads-up, as `references/sessions.md` says: the issues you're working, the branch you'll commit to, and that you'll push at the end, for example "orc is working #12 to #15 here; it will commit to `dev` and push at the end". With a branch per change, say that the run switches this checkout's branch.
+
 Work through the approved list without stopping between issues:
 
 1. **Pin the behaviour.** Write the tests for new logic from the plan first, where the repo keeps its tests. For a bug, start with a failing test that reproduces it. With a failure map, one test per row drives that upstream signal and asserts the error kind and what the user sees. After that, change the code, not those tests.
@@ -189,7 +191,7 @@ This covers "review", and the owner running `/orc-review` (or the project's `/de
 
 ## When the owner says push
 
-Push only this run's commits. First run `git fetch` and `git log --oneline origin/<target>..HEAD`: if it lists a commit this run didn't make, such as one another session made in this checkout, don't push. List those commits and ask the owner whether they go too. Then apply the landing rule, push the target branch, and confirm `git status` shows it up to date with its remote.
+Push only this run's commits. First run `git fetch` and `git log --oneline origin/<target>..HEAD`: if it lists a commit this run didn't make, such as one another session made in this checkout, don't push. List those commits and ask the owner whether they go too. Then apply the landing rule, tell the other sessions in this checkout ("orc is pushing `<target>` now", as `references/sessions.md` says), push the target branch, and confirm `git status` shows it up to date with its remote.
 
 **The landing rule,** for every push: when `origin/<target>` has commits your branch lacks, rebase only this run's commits with `git rebase --onto origin/<target> <start>`, rerun the ready check, and use the new hashes and the new start, `origin/<target>`, from then on. When the owner let commits from before `<start>` go too, run `git rebase origin/<target>` instead, so they aren't dropped. On a conflict, run `git rebase --abort`, stop, and ask. When a push is still rejected because the remote moved again, fetch and apply the rule once more, then push one last time. Stop and ask instead when another session's uncommitted files are in the way, or when a branch rule refused the push. Never force-push, and never skip a hook.
 
