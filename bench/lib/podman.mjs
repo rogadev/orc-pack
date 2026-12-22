@@ -9,9 +9,6 @@ const PROXY = "orc-bench-proxy";
 const SUBNET = "10.231.77.0/24";
 const PROXY_IP = "10.231.77.2";
 
-// Claude Code's own API host. A session signed in with CLAUDE_CODE_OAUTH_TOKEN needs no other.
-const ALLOWED_HOSTS = ["api.anthropic.com"];
-
 const LOCKED_DOWN = [
   "--cap-drop",
   "all",
@@ -21,9 +18,10 @@ const LOCKED_DOWN = [
   "2048",
 ];
 
-function podman(args, { quiet = false, okToFail = false } = {}) {
+function podman(args, { quiet = false, okToFail = false, env } = {}) {
   const { status, stdout, stderr, error } = spawnSync("podman", args, {
     encoding: "utf8",
+    env: { ...process.env, ...env },
     stdio: ["ignore", "pipe", quiet || okToFail ? "pipe" : "inherit"],
   });
   if (error) throw error;
@@ -36,8 +34,11 @@ function podman(args, { quiet = false, okToFail = false } = {}) {
 
 const running = new Set();
 
-/** Builds the image, and starts the proxy between the closed network and the internet. */
-export function startContainers() {
+/**
+ * Builds the image, and starts the proxy between the closed network and the internet. Only the proxy
+ * gets the token.
+ */
+export function startContainers(token) {
   podman(["build", "--quiet", "--tag", IMAGE, BENCH]);
   stopContainers();
   // The inner network has no DNS and no route out: the proxy's address is all it can reach.
@@ -54,12 +55,16 @@ export function startContainers() {
     { quiet: true },
   );
   podman(["network", "create", OUTER], { quiet: true });
-  podman([
-    ...["run", "--detach", "--rm", "--name", PROXY, ...LOCKED_DOWN],
-    ...["--network", OUTER, "--network", `${INNER}:ip=${PROXY_IP}`],
-    ...["--env", `ALLOWED_HOSTS=${ALLOWED_HOSTS.join(",")}`],
-    ...[IMAGE, "node", "/bench/container/proxy.mjs"],
-  ]);
+  podman(
+    [
+      ...["run", "--detach", "--rm", "--name", PROXY, ...LOCKED_DOWN],
+      ...["--network", OUTER, "--network", `${INNER}:ip=${PROXY_IP}`],
+      // By name only, so the token is never on a command line.
+      ...["--env", "CLAUDE_CODE_OAUTH_TOKEN"],
+      ...[IMAGE, "node", "/bench/container/proxy.mjs"],
+    ],
+    { env: { CLAUDE_CODE_OAUTH_TOKEN: token } },
+  );
 }
 
 export function stopContainers() {
@@ -98,16 +103,15 @@ export function runReview({
   pr,
   out,
   entry,
-  token,
   timeoutMinutes,
   env = {},
 }) {
-  const proxy = `http://${PROXY_IP}:3128`;
   const settings = {
     BENCH_BASE: entry.base,
     BENCH_HEAD: entry.head,
-    HTTPS_PROXY: proxy,
-    HTTP_PROXY: proxy,
+    ANTHROPIC_BASE_URL: `http://${PROXY_IP}:3128`,
+    // Claude Code won't start without a token. The proxy replaces this one with the real one.
+    CLAUDE_CODE_OAUTH_TOKEN: "added-by-the-proxy",
     ...env,
   };
   const args = [
@@ -129,13 +133,11 @@ export function runReview({
       "--env",
       `${key}=${value}`,
     ]),
-    // By name only, so the token is never on a command line.
-    ...["--env", "CLAUDE_CODE_OAUTH_TOKEN", IMAGE],
+    IMAGE,
   ];
   running.add(name);
   return new Promise((resolve, reject) => {
     const child = spawn("podman", args, {
-      env: { ...process.env, CLAUDE_CODE_OAUTH_TOKEN: token },
       stdio: ["ignore", "inherit", "inherit"],
     });
     child.on("error", reject);

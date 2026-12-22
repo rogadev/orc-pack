@@ -49,7 +49,11 @@ function prepareRepo() {
     git("remote", "remove", remote);
   rmSync(join(repo, ".git", "FETCH_HEAD"), { force: true });
 
-  // A repo's own /deep-review would stop /orc-review before it starts.
+  // A repo's own settings could change the model or run commands, and its own /deep-review would stop
+  // /orc-review before it starts.
+  for (const file of ["settings.json", "settings.local.json"]) {
+    rmSync(join(repo, ".claude", file), { force: true });
+  }
   rmSync(join(repo, ".claude", "skills", "deep-review"), {
     recursive: true,
     force: true,
@@ -79,6 +83,8 @@ function runClaude() {
       '{"disableAllHooks":true}',
       "--strict-mcp-config",
     ],
+    // Web search runs on Anthropic's side, so the closed network can't stop a lookup of the answers.
+    ...["--disallowedTools", "WebSearch,WebFetch"],
     ...["--output-format", "stream-json", "--verbose"],
   ];
   const child = spawn(command, [...before, ...args], {

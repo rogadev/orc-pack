@@ -48,6 +48,7 @@ function review(messages, { exit = 0, report = null } = {}) {
     join(src, ".claude", "skills", "deep-review", "SKILL.md"),
     "their own reviewer\n",
   );
+  writeFileSync(join(src, ".claude", "settings.json"), "{}\n");
   writeFileSync(join(src, "a.txt"), "one\n");
   git(src, "add", ".");
   git(src, "commit", "-qm", "base");
@@ -145,6 +146,7 @@ test("installs the pack without touching the change, and hides where the repo ca
     "pack skill\n",
   );
   assert.equal(existsSync(join(run.repo, ".claude/skills/deep-review")), false);
+  assert.equal(existsSync(join(run.repo, ".claude/settings.json")), false);
   assert.equal(git(run.repo, "diff", "--name-only", run.range), "a.txt");
   assert.equal(git(run.repo, "remote"), "");
   const argv = JSON.parse(readFileSync(join(run.root, "argv.json"), "utf8"));

@@ -51,9 +51,9 @@ They are defined in `lib/setups.mjs`: a released version, an optional patch from
 
 ## How it works
 
-Each review runs in a new container. The code under review belongs to strangers, so the container has no route to the internet: a small proxy lets it reach `api.anthropic.com` and nothing else. That also keeps a reviewer from looking up the answers. The repo's own hooks, MCP servers, and `/deep-review` are turned off.
+Each review runs in a new container. The code under review belongs to strangers, so the container has no route to the internet, and it never holds your token. All it can reach is a small proxy, which adds the token to each request and forwards only Claude's messages endpoint. Web search is off, so a reviewer can't look up the answers. The repo's own settings, hooks, MCP servers, and `/deep-review` are turned off.
 
-Three limits follow from that. Package installs fail, so the lint, type, and test checks don't run, and many verdicts are **Review incomplete**. The reviewers still read all the code. No repo has a project profile, so a project that has one may do better than these scores. And code that a reviewer runs could spend your plan's limits, though it can't send your token anywhere else.
+Keep three limits in mind. Package installs fail, so the lint, type, and test checks don't run, and many verdicts are **Review incomplete**. The reviewers still read all the code. No repo has a project profile, so a project that has one may do better than these scores. And code that a reviewer runs could spend your plan's limits through the proxy, though it can't read your token.
 
 What each run leaves in `results/<setup>/`:
 

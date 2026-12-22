@@ -52,7 +52,7 @@ function pick(all, names, byName) {
   return names?.map((name) => byName(name) ?? stop(`Unknown: ${name}`)) ?? all;
 }
 
-async function review({ setup, entry, packs, token, timeoutMinutes }) {
+async function review({ setup, entry, packs, timeoutMinutes }) {
   const { review: dir, findings: out } = paths(setup, entry.key);
   const { repo, pr_number, base, head } = entry;
   if (!isReviewed(dir)) {
@@ -72,7 +72,6 @@ async function review({ setup, entry, packs, token, timeoutMinutes }) {
       pr,
       out: dir,
       entry,
-      token,
       timeoutMinutes,
     });
     if (!existsSync(join(dir, "review.json"))) {
@@ -145,13 +144,13 @@ process.on("SIGINT", () => {
 
 let outcome;
 try {
-  if (jobs.some((job) => !hasResult(job))) startContainers();
+  if (jobs.some((job) => !hasResult(job))) startContainers(token);
   outcome = await runPending({
     jobs,
     hasResult,
     concurrency: Number(values.concurrency),
     runJob: (job) =>
-      review({ ...job, packs, token, timeoutMinutes: Number(values.timeout) }),
+      review({ ...job, packs, timeoutMinutes: Number(values.timeout) }),
   });
 } finally {
   stopContainers();
