@@ -15,3 +15,5 @@ disable-model-invocation: true
 3. **The rest** of the arguments, as the owner wrote them, for example `and push` or `but leave the debug page`. Where they narrow the scope, they win.
 
 For example, `/fix all and push` runs orc with "Fix every finding in the review, at scope All, and push." Everything about the run is orc's; this file only builds the request.
+
+**After a compaction,** read orc's `SKILL.md` again in full before you continue. Claude Code carries over only this file.

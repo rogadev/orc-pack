@@ -9,3 +9,5 @@ disable-model-invocation: true
 # Do
 
 `/do` is `/orc` under another name. Read the `orc` skill's `SKILL.md`, in the `orc` directory beside this skill's base directory (`<base>/../orc/SKILL.md`), and follow it exactly, with `$ARGUMENTS` as its arguments. Its `references/` folder sits beside that file. Everything about the run is orc's; this file adds nothing.
+
+**After a compaction,** read orc's `SKILL.md` again in full before you continue. Claude Code carries over only this file.
