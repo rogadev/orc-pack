@@ -18,6 +18,23 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.12.0] - 2026-12-28
+
+**Summary.** `/issues` checks the exact text it posts, and puts what the builder needs in the issue instead of in its report to you. `/orc` checks an issue's assumptions before it builds on them.
+
+**Changed areas.**
+
+- **Every final draft gets checked.** `/issues` had a fresh reader check its first drafts once, so a draft rewritten to fix what that reader found went out unchecked. Now every changed draft goes to a new reader, until one leaves nothing to change. After a third read that still finds something, it asks you. `/triage` does the same for the issues it rewrites or files. The changes are in `skills/issues/SKILL.md` (**9. Check it twice**) and `skills/triage/SKILL.md` (step 7).
+- **A report with only what you need.** The **Flagged** section of an `/issues` report no longer lists assumptions or risks. Those go in the issue, under **Decisions and assumptions**, for whoever builds it. **Flagged** keeps open decisions, steps only you can take (the new `[YOUR STEP]` tag), and facts to know now, and is left out when it's empty. The change is in `skills/issues/SKILL.md` (**11. Report**).
+- **Order is a blocker, not a warning.** Anything that must land first, an open pull request included, is set as `Blocked by` on the issue, so `/orc next N` waits for it (`skills/issues/SKILL.md`, step 8).
+- **Assumptions are checked at build time.** `/orc` checks each assumption an issue records against the code before it builds on it (`skills/orc/SKILL.md`, **The issue is the contract**).
+
+**Update steps.** Refresh the pack's files as usual. Nothing else.
+
+**Breaking changes.** None that need a migration. Anything that reads the `[ASSUMED]` or `[RISK]` lines of an `/issues` report finds them in the issue instead. An `/issues` run can take longer, because changed drafts are read again.
+
+**Files to read.** `skills/issues/SKILL.md`, `skills/triage/SKILL.md`, `skills/orc/SKILL.md`.
+
 ## [2.11.0] - 2026-12-28
 
 **Summary.** `/orc-review` gets a reviewer that reads the whole change, checks each finding against your board, and leaves orc-pack's own files out. `/fix` closes or updates the issues its fixes settle. `/orc` fits repos that merge each change through a pull request, and works beside other sessions. A project can keep a record of its finished reviews. The install check names every skill and agent it finds, not only the pack's. The longest prompts are shorter and say the same. Issues from `/issues` open with a summary you can take in at a glance. Every pinned skill and agent moves from the 5.5 models to Opus 5.6 and Sonnet 5.6. The review template moves to 9.

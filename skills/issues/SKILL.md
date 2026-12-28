@@ -1,6 +1,6 @@
 ---
 name: issues
-pack: orc-pack@2.11.0
+pack: orc-pack@2.12.0
 description: Keeps a GitHub board true. Turns a rough idea, a bug, or a change of plan into sized issues (one, several, or an epic) that a fresh agent could build with zero prior context, or updates the issues that already cover it, after reading the whole board and the code and asking about anything that would change what gets built. Use whenever the user says "/issues", "/newissue", "file an issue", "make this an issue", "open a GitHub issue", "write this up as an issue", "track this", "update that issue", "rewrite that issue", "split this issue", or okays filing an issue you surfaced. Do NOT invoke for an issue the user has not asked for or approved; surface the idea and ask first.
 argument-hint: "<idea, bug, or change of plan> | #<n> <what to change> | (empty: what this conversation just covered)"
 model: claude-opus-5-6
@@ -218,7 +218,7 @@ Something the owner hasn't decided is never a spec line: it's a question now, or
 - **Integrations:** every external system the work touches (an API, a queue, a payment or email provider, a third-party SDK) and whether the fix uses it **real** or **mocked**. Real is the default; write **MOCKED**, in capitals, with the reason, only when a mock is the intent.
 - **Owner actions:** anything only a person can do before, during, or after the build (a secret to set, an account to create, a DNS record, a dashboard setting), with when it's needed and what breaks without it. An agent can't do these and won't know to ask.
 - **Done when:** numbered acceptance criteria, usually three to six and fewer for a one-line fix, each an observable behaviour a test can assert, written so the builder can turn each one into a failing test before writing the change: "a 4xx response from the upload API is not retried", not "retries work properly". Each line names where its proof lives: the test file, or the command that shows it. A line that names its test gets that test; a line that doesn't often ships without one. A line that already holds today isn't a criterion, so check each against the code. A line a test can't check isn't one either: "no visible jump" becomes the number that is measured and its limit, and what only a person can judge ("in a manual test", "looks right") moves to **Owner actions** as a check the owner makes. Together the lines cover everything the issue asks for.
-- **Decisions and assumptions:** two short lists. _Decided:_ each answer the owner gave to a question, in this run or handed in by the skill that called this one, stated as a fact, so the builder never reopens it. The request itself isn't repeated here. _Assumed:_ each call you made without asking, with the alternative you passed over, so the builder doesn't re-decide it and the owner can overrule it.
+- **Decisions and assumptions:** two short lists. _Decided:_ each answer the owner gave to a question, in this run or handed in by the skill that called this one, stated as a fact, so the builder never reopens it. The request itself isn't repeated here. _Assumed:_ each call you made without asking, with the alternative you passed over, so the builder can check it against the code when the work starts and the owner can overrule it. What could go wrong with the build goes here too, with what to do if it does.
 - **Supersedes / conflicts with:** from the pivot check, when there's anything to say: each affected issue, with one line on what changed for it.
 - **Open questions:** only in an unattended run, placed as **Working with the user** says.
 
@@ -248,7 +248,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 - **Milestone and project:** apply what the house rules name (`--milestone`, `gh project item-add`); if the repo uses neither, skip.
 - **Assignee:** `@me` on a new issue. Leave an existing issue's assignees as they are.
 - **Links:** related issues (`#12`), the PR or commit that introduced the code, inline where relevant.
-- **Dependencies:** **Blocked by:** name `Blocked by #NNN` in the body and set the native link (step 10); don't imply it's ready. **Blocks:** note `Blocks #NNN`. **Parent and child:** link both ways. New work that belongs under an existing epic joins it: the `Part of` line, the sub-issue link, and a line in the epic's task list at its place in the order. Write the matching line into the body of the issue at the other end as well, since a link the body doesn't mention is one a builder reading the body never sees; save that body first, and skip the change comment, which a one-line link doesn't need. On an issue someone else wrote, comment instead. An order the owner stated ("after the playtest") is real order: express it the way the board already does for similar issues, by milestone or by a blocked-by link.
+- **Dependencies:** **Blocked by:** name `Blocked by #NNN` in the body and set the native link (step 10); don't imply it's ready. Anything that has to land first is a blocker, an open pull request included, so record it as one and never as a risk or a note to the user. Name the issue a pull request closes, or the pull request itself (`Blocked by #171`) when it closes none; if GitHub refuses the native link to a pull request, the line in the body is enough. **Blocks:** note `Blocks #NNN`. **Parent and child:** link both ways. New work that belongs under an existing epic joins it: the `Part of` line, the sub-issue link, and a line in the epic's task list at its place in the order. Write the matching line into the body of the issue at the other end as well, since a link the body doesn't mention is one a builder reading the body never sees; save that body first, and skip the change comment, which a one-line link doesn't need. On an issue someone else wrote, comment instead. An order the owner stated ("after the playtest") is real order: express it the way the board already does for similar issues, by milestone or by a blocked-by link.
 
 ### 9. Check it twice
 
@@ -263,7 +263,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 7. Title type-tagged and a specific claim? Title and summary plain enough for the stakeholder in **Two readers, always**? Read only those, once, at speed: is it clear what the issue is about? Is the summary in its format, within its word limits, and only about what is happening?
 8. Shape: one issue, or did a second issue or an epic get smuggled in? No non-epic issue Large or Huge?
 9. Type label agrees with the title tag; priority obvious or absent; size band line present on every issue except an epic, and any size label or field value agrees with it?
-10. An epic's task list shows each child's band and a roll-up; blocked-by, blocks, and parent links are in the body and set as native links?
+10. An epic's task list shows each child's band and a roll-up; blocked-by, blocks, and parent links are in the body and set as native links, with everything that must land first among them?
 11. The board after this run: does any open issue still contradict what you're writing?
 
 **Then, what mustn't be posted.** An issue can't be fully taken back: GitHub emails it and keeps its edit history. Check each body, title, and comment for:
@@ -272,16 +272,16 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 - **A security hole that isn't fixed yet, when the repo is public** (`gh repo view --json visibility`): don't post how to exploit it. Ask whether to report it privately instead (a draft security advisory, when the repo has them on). Unattended, file nothing for it, and put it in the report as a `[DECISION]` with the details.
 - **Internal details in a public repo:** private hostnames, other clients' names, and links only staff can open.
 
-**Then a cold read.** Your self-check can't see what the page leaves out; a reader who has seen only the page can. A run with nothing to file or rewrite skips the cold read. Write every body you're about to file or rewrite to the scratchpad, then dispatch the `issue-auditor` agent once, with the repo root, the house-rules file if there is one, and each draft's path, title, and whether it's new or a rewrite (and of which issue). Give it nothing else: not the request, not the conversation, not your notes. A body that only gained a dependency line stays out of the cold read. For more than about ten drafts, dispatch one reader per group of related drafts (an epic, a milestone), all in one message, and give each the titles of the whole set.
+**Then a cold read.** Your self-check can't see what the page leaves out; a reader who has seen only the page can. A run with nothing to file or rewrite skips the cold read. Write every body you're about to file or rewrite to the scratchpad, then dispatch the `issue-auditor` agent with the repo root, the house-rules file if there is one, and each draft's path, title, and whether it's new or a rewrite (and of which issue). Give it nothing else: not the request, not the conversation, not your notes. A body that only gained a dependency line stays out of the cold read. For more than about ten drafts, dispatch one reader per group of related drafts (an epic, a milestone), all in one message, and give each the titles of the whole set.
 
 Then settle every finding:
 
 - **Its "I would build" differs from what the owner asked for:** the page misleads. Rewrite the part that led it there.
 - **The repo can answer it:** fix the draft.
 - **Only the owner can answer it:** ask, in one more round, as step 6 says. In an unattended run it becomes an open question.
-- **You disagree:** leave the draft as it is, and say why under **Flagged** in the report.
+- **You disagree:** leave the draft as it is. When a builder could trip on the same point, record your reason under **Decisions and assumptions**.
 
-One cold read per run; read again only when settling the findings changed an issue's scope. This step is the only review: don't start other reviewer subagents or further rounds on your own. When you can't dispatch the agent, or the skill that called you runs the cold read itself over its whole set, skip it and say in the report that no cold read ran here.
+**Never post a draft that changed after its last cold read.** Fixing one gap can open another, so when settling the findings changes a draft, send every changed draft to a new `issue-auditor`, dispatched the same way and never told what the last one found. Repeat until a read leaves nothing to change, then post exactly the text it read. Swapping a placeholder such as `#NEW-1` for the real number needs no new read. When a third read still finds something that would change the build, the request itself is unclear: ask the owner about those points, or make them open questions in an unattended run, and read the result once more. Start no other reviewer subagents. When you can't dispatch the agent, or the skill that called you runs the cold read itself over its whole set, skip it and say in the report that no cold read ran here.
 
 ### 10. Write to the board
 
@@ -338,9 +338,8 @@ When the read-back passes, report and stop. Start with one line on what changed 
 
 ## Flagged
 
-- [ASSUMED] <each call you made that the builder will act on>
 - [DECISION] <each question still waiting on the owner; unattended runs only>
-- [RISK] <anything that could make this issue wrong later>
+- [YOUR STEP] <each owner action that holds up an issue: what to do, and which issue waits on it>
 - [FYI] <what you found that the user should know: a duplicate, work already done, an issue left alone because it's in progress>
 
 ## Next
@@ -348,7 +347,7 @@ When the read-back passes, report and stop. Start with one line on what changed 
 - <the next step, as a command when there is one, for example `/orc <n>`>
 ```
 
-**Flagged** always appears; write "Nothing flagged." when it's empty. The **Read as** line is there so a wrong reading is caught at a glance, so write it in the user's terms, not the issue's.
+**Flagged** holds only what the user has to decide, do, or know about now; leave it out when there's nothing. An assumption, a risk to the build, or an order between issues never goes there. It's already in the issue, where whoever picks up the work reads it. The **Read as** line is there so a wrong reading is caught at a glance, so write it in the user's terms, not the issue's.
 
 ## What this is not
 
