@@ -15,7 +15,7 @@ Agents build from these issues, often with nobody reading them first. Whatever i
 
 > An agent picks this up in three weeks. It has never seen this conversation, this branch, or your reasoning. Does it know exactly what to do, why it's worth doing, and how to tell when it's done?
 
-**Two readers, always.** A **non-technical stakeholder**, such as a project manager tracking the board, reads the **title** and the **first paragraph**. Write those in plain language: no backticks, file paths, commands, flags, symbol names, status codes, IDs borrowed from a doc, or names the team made up for parts of the system ("the core", "the windowless program"). A **technical agent** reads the rest to build it: full technical detail from the second section down. When the two pull in different directions, the title and first paragraph serve the stakeholder, and the precision lives one section down.
+**Two readers, always.** A **non-technical stakeholder**, such as a project manager tracking the board, glances at the **title** and the **summary** that opens the body. Write those in plain language: no backticks, file paths, commands, flags, symbol names, status codes, IDs borrowed from a doc, or names the team made up for parts of the system ("the core", "the windowless program"). A **technical agent** reads the rest to build it: full technical detail from the first section below the summary. When the two pull in different directions, the title and summary serve the stakeholder, and the precision lives one section down.
 
 **After a compaction,** read this skill's `SKILL.md` again in full before you continue, because Claude Code carries over only its first part. Read the drafts back from the scratchpad too.
 
@@ -188,18 +188,28 @@ Something the owner hasn't decided is never a spec line: it's a question now, or
 - No phrase pointing at this conversation ("as we discussed", "per the above"); the fact it refers to belongs in the issue. That includes the user's answers from step 6. Spell out what the reader would otherwise have to infer from your session: which environment, which deploy, which of two similar functions.
 - **Complete as filed.** Never leave a placeholder, a "screenshot here" note, a TODO, or a step for the user to finish later. `gh` can't attach images and you can't upload them, so never ask for one or expect one to be added.
 
+**Simple first, then deeper.** The page gets more technical as it goes: the summary anyone can take in at a glance, then the situation and why it matters, then the evidence, the approach, and the exact criteria. Only the summary is kept short. Everything you learned that the builder needs is in the sections below it, in full, and a fact cut from the summary moves there rather than disappearing.
+
 **Required content.** Headings adapt to type (a bug leads with what breaks and how to reproduce it, a feature with the need, a chore with what has built up and why now). Drop a section that has nothing to say rather than pad it, but if you're dropping "Evidence" or "Done when", you haven't investigated enough. Every aspect from step 6 that applies lands somewhere below: as an approach line, an edge case, a "Done when" line, a non-goal, or an owner action.
 
-- **Summary (plain language):** the _first_ paragraph of the body, with no heading above it, so the board reader always finds it in the same place. Two to four short sentences, one idea each, that a project manager with no engineering background could repeat to a customer. Each goes one step deeper, so a reader can stop after any of them with a true picture:
-  1. **What:** the problem or the change, and who it affects when that's a particular group of users, in a sentence that stands alone.
-  2. **Why:** what leaving it costs, and why now.
-  3. **How, in plain terms** (when it helps): for a bug, when it happens; for a feature, what people can do once it's done.
-  4. **Limits** (when they matter): what it doesn't touch, or what it waits on.
+- **Summary (plain language):** the first thing in the body, with no heading above it. The reader glances at it once and knows what the issue is about, so it is one bold sentence and up to three bullets, never a paragraph:
 
-  A later sentence never corrects or narrows an earlier one, and the last is as plain as the first, by the rules in **Two readers, always**. For a bug, give the effect and the stakes in ordinary terms, not the mechanism.
+  ```markdown
+  **Customers are charged twice when they double-click Pay.**
+
+  - **Why:** We refund about ten of these a week by hand.
+  - **When it's done:** A second click does nothing, and the customer sees one charge.
+  - **Not included:** Refunding past double charges.
+  ```
+
+  - **The bold sentence** says what is wrong or what changes, and for whom when that's a particular group. It stands alone, in 15 words or fewer.
+  - **Why** is what leaving it costs. **When it's done** is what people will notice. **Not included** is a limit; leave that bullet out unless a reader would otherwise assume wrong. What the issue waits on goes in its `Blocked by` line, not here.
+  - Each bullet is one idea in 20 words or fewer, not counting its label. Use everyday words and concrete things: who, what they see, and how often when the evidence says so.
+  - No background, history, mechanism, or list of cases. When a sentence needs a second reading, or a comma to fit more in, cut it down; the detail goes in the sections below.
+  - No line corrects or narrows an earlier one, and all of them follow the rules in **Two readers, always**.
 
 - **Size band:** its own line directly after the summary, on every issue except an epic: `**Size band:** <Small|Medium|Large|Huge> (<one clause naming the scope>)`, for example `**Size band:** Medium (two endpoints and their tests, one run)`. The clause names scope, never hours. Keep this exact format; tools that read issue text rely on it.
-- **What:** the concrete situation in full technical detail. No hedging.
+- **What:** the concrete situation, opening with a sentence or two that connect the summary to the code, then in full technical detail. No hedging.
 - **Why it matters:** the consequences, numbered by severity when there's more than one.
 - **Evidence:** `file:line`, real command output in fenced blocks, error IDs, Sentry links, commit SHAs. Show the thing; don't describe having seen it. For anything visual, describe it in text precise enough to stand in for a screenshot: the page or URL, viewport width and theme, the steps to reach the state, what appears (element, position, text, colour), and what should appear instead. Quote on-screen text and error messages exactly.
 - **Fix / approach:** the shape of the change, the files involved, the constraints. When the answer isn't code, say so plainly.
@@ -224,6 +234,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
   - Lead every title with a bracketed type tag, such as `[BUG]`, `[FEATURE]`, `[CHORE]`, or `[EPIC]`, in the repo's own tag vocabulary when it has one. Leave the tag off only when the house rules say titles carry none.
   - Plain words: what's affected and what's happening, never the symbol, file, status code, or mechanism.
   - Still a specific claim, not a topic. `[BUG] Several tools break on the deployed site` works for both readers; `[BUG] PR deploy: health dots red + multiple tools 500 (likely env/egress in pr-7f3a1c)` loses the board reader; `[BUG] Deploy issue` is a topic and helps no one.
+  - Short enough to take in at a glance: aim for 12 words or fewer after the tag. The reason and the conditions belong in the summary.
   - An edit that changes the issue's scope updates the title to match.
 - **Labels:** only from `gh label list` (or the house-rules set); never invent one. The type label must agree with the title tag; add the area label when one fits; priority only when it's obvious, because a guessed priority is worse than none. Nothing fits: file unlabelled.
 - **Size label or field:** the body's size band is the source of truth; copy it onto the project's own size scale only when one already exists. Use the first that matches:
@@ -249,7 +260,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 4. No "TBD", empty section, or placeholder waiting on the user? No sentence that leaves the builder a choice: "X or Y" with nobody named to choose, "as appropriate", "if needed", "and so on", "should probably"?
 5. Every aspect from step 6 that applies is in the body, and nothing the builder must decide is missing from "Decisions and assumptions"? Do all sections describe the same build, with none still saying the old thing after an edit?
 6. "Scope and non-goals" actually bounded, every integration marked real or mocked, every owner action named, and every "Done when" line something a test can assert?
-7. Title type-tagged and a specific claim? Title and first paragraph plain enough for the stakeholder in **Two readers, always**, with a first sentence that stands alone and later ones that go deeper without correcting an earlier one?
+7. Title type-tagged and a specific claim? Title and summary plain enough for the stakeholder in **Two readers, always**? Read only those, once, at speed: is it clear what the issue is about? Is the summary in its format and within its word limits?
 8. Shape: one issue, or did a second issue or an epic get smuggled in? No non-epic issue Large or Huge?
 9. Type label agrees with the title tag; priority obvious or absent; size band line present on every issue except an epic, and any size label or field value agrees with it?
 10. An epic's task list shows each child's band and a roll-up; blocked-by, blocks, and parent links are in the body and set as native links?
