@@ -6,6 +6,8 @@ Read this when you re-tier the pack's agents, for example when a new Opus, Sonne
 
 ## Why Sonnet 5.5 holds only one default lane
 
+These are the 5.5 generation's figures. **The move to Opus 5.6 and Sonnet 5.6** below has the current ones.
+
 Sonnet 5.5's per-token price is half of Opus 5.5's, but at the effort levels most agents here run, Opus 5.5 scores well above it. On Artificial Analysis's general Intelligence Index by effort level (as read by Aivy on 2026-09-28, cost per task in AUD):
 
 - Opus 5.5 at `low` (42.3, $0.77) outscores Sonnet 5.5 at `medium` (40.7, $0.82) for about the same cost.
@@ -98,15 +100,27 @@ Sources:
 - [Claude Code: model configuration](https://code.claude.com/docs/en/model-config)
 - [Claude Code: subagents, choose a model and effort](https://code.claude.com/docs/en/sub-agents)
 
-## Opus 5.6 and Sonnet 5.6: not moved yet
+## The whole-change lane
 
-Released on 2026-12-21, at the same prices as the 5.5 models. The pack's pins stay on 5.5 for now, for three reasons:
+`change-reviewer`, added in 2.11.0, runs on Opus 5.5 at `medium`, the same tier as `quality-reviewer`. It reads the whole change for defects that fall between the specialist lanes. The closest comparable design is Kodus's "heavy" review mode, a generalist beside nine specialists followed by verification: with Opus 5.5 it found 89 of 250 known bugs, against 73 for one generalist alone ([results](https://kodus.io/en/claude-vs-gpt/)). That compares heavy mode with a lone generalist, on 30 pull requests run once, so it doesn't show what a generalist adds to specialists. Treat the gain as a hypothesis until this pack measures it.
 
-- **No review evidence yet.** Nothing here has compared the two on the pack's own lanes, and the last filter before a fix (`verifier`) and `security-reviewer` move only on evidence.
-- **They don't run everywhere.** Opus 5.6 needs 30-day data retention and, on Enterprise, an admin's approval, and both need Claude Code 2.1.354 or later. A pinned id that can't run breaks the lane for that user.
-- **A session on 5.6 works today.** `/orc` runs on the session's model, so nothing stops a user from building on Opus 5.6.
+Small changes and `quick` reviews skip the lane, because review cost on small changes was already a concern (#35). Move it to `high` only on a measured gain: compare the lane's raised and kept counts in the plan lines, and count the kept findings that no other lane raised.
 
-**How to decide.** Run the trial below with 5.6 in place of Sonnet 5.5: the same branch reviewed twice, once as installed and once with every pinned `claude-opus-5-5` lane, the verifier included, on `claude-opus-5-6` at the same effort. Move the pins when 5.6 kept every real Blocker and Warning across five branches at no higher cost.
+## The move to Opus 5.6 and Sonnet 5.6
+
+Every pin moved from 5.5 to 5.6 on 2026-12-28, by the owner's decision, at the same effort levels. The models came out on 2026-12-21 at the same prices as 5.5. The pack first held its pins until a review test could compare the two. That hold is over: nothing suggested that 5.5 does any of these jobs better, so waiting kept every lane on the older model for no known gain.
+
+On Artificial Analysis's Intelligence Index v5.1, read on 2026-12-21, Opus at `medium` went from 45 to 59, and Sonnet at `medium` from 28 to 49. Output tokens per task:
+
+| Effort   | Opus 5.5 | Opus 5.6     | Sonnet 5.5 | Sonnet 5.6   |
+| -------- | -------- | ------------ | ---------- | ------------ |
+| `low`    | 23.6k    | 30.9k (+31%) | not found  | 24.6k        |
+| `medium` | 53.3k    | 34.4k (-35%) | 38.9k      | 32.1k (-17%) |
+| `high`   | 72.9k    | 44.8k (-39%) | 73.1k      | 56.7k (-22%) |
+
+The index is general, not a review measure, and the token figures leave out input. They come from a newer version of the index than the first section's, so don't compare the two. Sources are in #85.
+
+**Still open.** No test has compared 5.5 and 5.6 on the pack's own lanes. `bench/` can, and #85 tracks it. Two lanes are worth a look: `comment-reviewer`, because Opus 5.6 uses more tokens at `low`, and `test-coverage-reviewer`, because Opus 5.6 at `low` scores above Sonnet 5.6 at `high` (58.7 against 54.2) for about the same cost.
 
 ## Trial: review lanes on Sonnet 5.5
 

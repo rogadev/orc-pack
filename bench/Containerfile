@@ -1,0 +1,23 @@
+FROM docker.io/library/node:24-bookworm-slim
+
+# Opus 5.6 needs Claude Code 2.1.354 or later. Change a version here and every setup must run again,
+# because results from two versions can't be compared.
+ARG CLAUDE_CODE_VERSION=2.1.355
+ARG FALLOW_VERSION=3.59.1
+
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends ca-certificates git jq python3 ripgrep \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "fallow@${FALLOW_VERSION}" \
+  && mkdir -p /work \
+  && chown node:node /work
+
+COPY container /bench/container
+COPY lib /bench/lib
+
+ENV DISABLE_AUTOUPDATER=1 \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=3600000
+
+USER node
+CMD ["node", "/bench/container/review.mjs"]

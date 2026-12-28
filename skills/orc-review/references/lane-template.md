@@ -16,8 +16,8 @@ A repo lane is a project-owned reviewer agent that `orc-review` dispatches on to
 ---
 name: <name, matching the file name>
 description: <Project>'s <topic> specialist, a repo lane for /deep-review. Reviews <what it owns> in depth on <paths or kind of change>. Dispatched by orc-review; read-only.
-model: <claude-sonnet-5-5 for a recall-heavy checklist lane, claude-opus-5-5 for a judgement-heavy one>
-effort: <high on Sonnet 5.5; medium on Opus 5.5>
+model: <claude-sonnet-5-6 for a recall-heavy checklist lane, claude-opus-5-6 for a judgement-heavy one>
+effort: <high on Sonnet 5.6; medium on Opus 5.6>
 tools:
   - Read
   - Grep
