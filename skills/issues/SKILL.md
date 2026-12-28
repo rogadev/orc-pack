@@ -141,7 +141,7 @@ The band decides the shape:
 
 - **Small or Medium: one issue,** with one "Done when".
 - **Large: several issues,** each Small or Medium, split by aspect, each self-contained with its own "Done when", cross-linked with `#NNN`. When one must land first, say so (`Blocked by #NNN`). After splitting, size each piece on its own; a piece that still comes out Large gets split again.
-- **Huge: an epic.** Work so large and interconnected it needs a roadmap (a sweeping refactor, a multi-stage migration). File a parent tagged `[EPIC]` (matching the repo's convention) whose body is the plain-language goal, the why, and a task list of the children **in execution order; the list is the roadmap**. File each child as its own self-contained issue, linked both ways (`Part of #NNN` / `- [ ] #NNN`), then attach each child to the epic as a native **sub-issue** (step 10) so the epic shows a progress bar. Never mark the epic "blocked by" its own children; the sub-issue link already says that, and the epic is done when every sub-issue is closed. **Size the children, not the epic:** each child carries its own size band (step 7) and size label or field value (step 8); the epic carries neither, so board filters and sums never count the work twice. Each line of the epic's task list shows the child's band (`- [ ] #NNN (Medium)`), and the list ends with a one-line roll-up, for example "4 sub-issues: 2 Small, 2 Medium". "See the epic" is not context. Don't manufacture an epic for an ordinary multi-file change: two cross-linked issues beat a ceremony parent.
+- **Huge: an epic.** Work so large and interconnected it needs a roadmap (a sweeping refactor, a multi-stage migration). File a parent tagged `[EPIC]` (matching the repo's convention) whose body opens with the same summary as any issue (step 7), then gives the goal and the why in full, and a task list of the children **in execution order; the list is the roadmap**. File each child as its own self-contained issue, linked both ways (`Part of #NNN` / `- [ ] #NNN`), then attach each child to the epic as a native **sub-issue** (step 10) so the epic shows a progress bar. Never mark the epic "blocked by" its own children; the sub-issue link already says that, and the epic is done when every sub-issue is closed. **Size the children, not the epic:** each child carries its own size band (step 7) and size label or field value (step 8); the epic carries neither, so board filters and sums never count the work twice. Each line of the epic's task list shows the child's band (`- [ ] #NNN (Medium)`), and the list ends with a one-line roll-up, for example "4 sub-issues: 2 Small, 2 Medium". "See the epic" is not context. Don't manufacture an epic for an ordinary multi-file change: two cross-linked issues beat a ceremony parent.
 - **Unrelated work in one request is split whatever its size.** A bug and a feature in one issue wrecks board tracking.
 - **A decision first.** When the work can't be specified until the owner decides something or a spike answers it, and that can't be settled in this run, file that as its own issue (tagged and labelled by the repo's convention for decisions, so nothing builds it): the question, the options with what each costs and unlocks, your recommendation, and where the answer gets recorded. Mark each issue that waits on it `Blocked by` it. A design that is unknown rather than undecided gets one Medium issue whose deliverable is the spec, with the build named as the next step.
 
@@ -192,19 +192,19 @@ Something the owner hasn't decided is never a spec line: it's a question now, or
 
 **Required content.** Headings adapt to type (a bug leads with what breaks and how to reproduce it, a feature with the need, a chore with what has built up and why now). Drop a section that has nothing to say rather than pad it, but if you're dropping "Evidence" or "Done when", you haven't investigated enough. Every aspect from step 6 that applies lands somewhere below: as an approach line, an edge case, a "Done when" line, a non-goal, or an owner action.
 
-- **Summary (plain language):** the first thing in the body, with no heading above it. The reader glances at it once and knows what the issue is about, so it is one bold sentence and up to three bullets, never a paragraph:
+- **Summary (plain language):** the first thing in the body, with no heading above it. The reader glances at it once and knows what the issue is about, so it is one bold sentence and two bullets, never a paragraph:
 
   ```markdown
   **Customers are charged twice when they double-click Pay.**
 
   - **Why:** We refund about ten of these a week by hand.
-  - **When it's done:** A second click does nothing, and the customer sees one charge.
-  - **Not included:** Refunding past double charges.
+  - **When it's done:** Each order is charged once, however many times they click.
   ```
 
   - **The bold sentence** says what is wrong or what changes, and for whom when that's a particular group. It stands alone, in 15 words or fewer.
-  - **Why** is what leaving it costs. **When it's done** is what people will notice. **Not included** is a limit; leave that bullet out unless a reader would otherwise assume wrong. What the issue waits on goes in its `Blocked by` line, not here.
+  - **Why** is what leaving it costs. **When it's done** is what people will notice.
   - Each bullet is one idea in 20 words or fewer, not counting its label. Use everyday words and concrete things: who, what they see, and how often when the evidence says so.
+  - **Say only what is happening.** What the work leaves out, doesn't touch, or waits on is extra for this reader to hold in mind, so it never appears here. It goes below, in **Scope and non-goals** and the `Blocked by` line, where the builder needs it.
   - No background, history, mechanism, or list of cases. When a sentence needs a second reading, or a comma to fit more in, cut it down; the detail goes in the sections below.
   - No line corrects or narrows an earlier one, and all of them follow the rules in **Two readers, always**.
 
@@ -260,7 +260,7 @@ Comment instead, and leave the body alone, in two cases: the issue is in progres
 4. No "TBD", empty section, or placeholder waiting on the user? No sentence that leaves the builder a choice: "X or Y" with nobody named to choose, "as appropriate", "if needed", "and so on", "should probably"?
 5. Every aspect from step 6 that applies is in the body, and nothing the builder must decide is missing from "Decisions and assumptions"? Do all sections describe the same build, with none still saying the old thing after an edit?
 6. "Scope and non-goals" actually bounded, every integration marked real or mocked, every owner action named, and every "Done when" line something a test can assert?
-7. Title type-tagged and a specific claim? Title and summary plain enough for the stakeholder in **Two readers, always**? Read only those, once, at speed: is it clear what the issue is about? Is the summary in its format and within its word limits?
+7. Title type-tagged and a specific claim? Title and summary plain enough for the stakeholder in **Two readers, always**? Read only those, once, at speed: is it clear what the issue is about? Is the summary in its format, within its word limits, and only about what is happening?
 8. Shape: one issue, or did a second issue or an epic get smuggled in? No non-epic issue Large or Huge?
 9. Type label agrees with the title tag; priority obvious or absent; size band line present on every issue except an epic, and any size label or field value agrees with it?
 10. An epic's task list shows each child's band and a roll-up; blocked-by, blocks, and parent links are in the body and set as native links?

@@ -28,6 +28,7 @@ Run the ready check on each branch after its commit, before you switch away, bec
 After the push, offer one pull request per branch, in one question. Open them when the owner says yes, or without asking when the request already asked for them. When the owner declines, the branches stay pushed and the report lists them.
 
 - Use the repo's pull request template when it has one, and pass the body with `--body-file`.
+- Open the body, or the template's summary section, with one bold sentence of 15 words or fewer on what changes for people, in plain words, then one short bullet each for **Why** and **What you'll notice**. Say only what is happening there, not what the change leaves out. The technical detail follows in full.
 - The body has `Closes #<n>` when every `Done when` line holds, else `Refs #<n>`.
 - A stacked branch's pull request targets the branch it was cut from (`--base <that branch>`), and its body says which pull request to merge first.
 
