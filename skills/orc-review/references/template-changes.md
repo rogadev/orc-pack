@@ -75,8 +75,9 @@ A profile left as it is still works: an entry that repeats the rule, or names a 
 
 ## Template 9 (orc-review 2.11.0)
 
-**Summary:** an optional record of each finished review, so a status display can tell whether unreleased work has been reviewed.
+**Summary:** an optional record of each finished review, so a status display can tell whether unreleased work has been reviewed; repo lanes move to the 5.6 models.
 
-A profile left as it is still works, and keeps no record.
+A profile left as it is still works, and keeps no record. A repo lane left as it is keeps running on the model it names.
 
 - **9.1 Review ledger:** offer to keep a record of finished reviews, as the **Review ledger** paragraph of `setup.md`'s **Init** does. On a yes, carry out that paragraph: copy the script, write the **Report destination** section from the current `profile-template.md`, and add the ignore lines. A report folder the profile already names stays; the ledger is always `tmp/reviews/ledger.jsonl`. A script already at `.claude/skills/deep-review/scripts/ledger.mjs`, and the command that runs it, are replaced, because an older script records whatever `HEAD` is rather than the range that was reviewed. A ledger file that already exists stays. On a no, change none of these.
+- **9.2 Repo lane models:** in each repo lane's frontmatter, change `model: claude-opus-5-5` to `claude-opus-5-6` and `model: claude-sonnet-5-5` to `claude-sonnet-5-6`. Keep its `effort`. Leave a lane that names any other model, and name it in the report.

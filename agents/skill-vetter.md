@@ -6,7 +6,7 @@ tools:
   - Read
   - Grep
   - Glob
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 

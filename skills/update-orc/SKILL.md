@@ -1,7 +1,7 @@
 ---
 name: update-orc
 pack: orc-pack@2.11.0
-description: Update an installed orc pack (the copied-into-.claude/ kind) to the latest released version, from any older version in one pass. Reads the local pack version and provenance, finds the latest GitHub release, fetches the pack at that tag, builds the cumulative update map from every changelog entry in range, and dispatches the orc-updater subagent (Opus 5.5) to converge the install on the latest kit. Use whenever the user says "/update-orc", "update orc", "update the orc pack", "is there a newer orc", "refresh orc", or "get the latest orc-pack".
+description: Update an installed orc pack (the copied-into-.claude/ kind) to the latest released version, from any older version in one pass. Reads the local pack version and provenance, finds the latest GitHub release, fetches the pack at that tag, builds the cumulative update map from every changelog entry in range, and dispatches the orc-updater subagent (Opus 5.6) to converge the install on the latest kit. Use whenever the user says "/update-orc", "update orc", "update the orc pack", "is there a newer orc", "refresh orc", or "get the latest orc-pack".
 ---
 
 # Update Orc
@@ -69,7 +69,7 @@ Also read the **latest release body** (`body` from step 2) for anything not capt
 
 ### 5. Dispatch the updater
 
-Dispatch `orc-updater` **without a `model` parameter**, so its frontmatter's exact id (`claude-opus-5-5`) applies; the `opus` alias would follow an Opus 5 session. Give it:
+Dispatch `orc-updater` **without a `model` parameter**, so its frontmatter's exact id (`claude-opus-5-6`) applies; the `opus` alias would follow an Opus 5 session. Give it:
 
 - The fetched kit path and the target install root, and the `Subset:` and `Declined:` lines when the install's provenance records them.
 - The installed version, the target version, and the full range between them.

@@ -7,7 +7,7 @@ tools:
   - Read
   - Grep
   - WebFetch
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 

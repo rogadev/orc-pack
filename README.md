@@ -29,7 +29,7 @@ Building in one session, which already holds the context, and reviewing once at 
 - **Claude Code,** a current version, signed in to a plan or an API account. `/orc` works issues for as long as the list takes, so expect real usage: the [measured average](#200-by-the-numbers) was about $27 per issue at API prices, for issues of about 1,690 changed lines, with the review and its fixes included.
 - **Git and the [GitHub CLI](https://cli.github.com/) (`gh`),** signed in with access to the repo's issues.
 - **Node.js** for `/retro`, `/triage`, `/shipcheck`'s browser checks, and the install check.
-- **A model.** Run `/orc` on Opus 5.5 or Opus 5.6, and never on Opus 5 (the 5.0 release), which it refuses. Opus 5.6 needs Claude Code 2.1.354 or later and 30-day data retention, and an Enterprise admin has to allow it. `/issues` and `/triage` switch to Opus 5.6 when you type them, so they need the same. The reviewer agents stay on the models pinned in [What's in the box](#whats-in-the-box), whatever your session runs.
+- **A model.** Run `/orc` on Opus 5.6, and never on Opus 5 (the 5.0 release), which it refuses. Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354 or later. `/issues` and `/triage` switch to Opus 5.6 when you type them. The reviewer agents stay on the models pinned in [What's in the box](#whats-in-the-box), whatever your session runs.
 
 **Your first run.** [Install the pack](#two-ways-to-install), open a new session, and try one small issue with `/orc 123`. Read the plan, let it commit, then run `/orc-review` in a fresh session before you push.
 
@@ -176,24 +176,24 @@ It then proposes how to organize the board: sprint milestones dated on your cade
 
 | Agent                    | Model and effort | Role                                                                                                                       |
 | ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `quality-reviewer`       | Opus 5.5, medium | Correctness against the issue, readability, AI slop code, types, errors, async and state, reuse, performance               |
-| `architecture-reviewer`  | Opus 5.5, medium | Separation of concerns, module boundaries, file and folder structure, framework conventions                                |
-| `ui-reviewer`            | Opus 5.5, medium | Design system and theme, states, interaction, responsive, accessibility, copy; screenshots when the app runs locally       |
-| `security-reviewer`      | Opus 5.5, high   | Access control, input validation, secrets, XSS, CSRF, SSRF, injection, path traversal, CI and dependency changes           |
-| `comment-reviewer`       | Opus 5.5, low    | Cold-read test on every comment in touched files; JSDoc on exports; slop comments                                          |
-| `test-coverage-reviewer` | Sonnet 5.5, high | Depth and meaningfulness of test coverage                                                                                  |
-| `change-reviewer`        | Opus 5.5, medium | Reads the whole change for what falls between lanes: incomplete fixes, unreleased resources, lost behavior                 |
-| `verifier`               | Opus 5.5, high   | Skeptical second pass that filters reviewer false positives                                                                |
-| `setup-auditor`          | Opus 5.5, medium | Blind audit of a freshly written deep-review profile: checks its facts against the repo (used by /orc-review init, update) |
-| `issue-auditor`          | Opus 5.5, high   | Cold read of drafted issues before /issues files them: what it would build, where it would have to guess, contradictions   |
+| `quality-reviewer`       | Opus 5.6, medium | Correctness against the issue, readability, AI slop code, types, errors, async and state, reuse, performance               |
+| `architecture-reviewer`  | Opus 5.6, medium | Separation of concerns, module boundaries, file and folder structure, framework conventions                                |
+| `ui-reviewer`            | Opus 5.6, medium | Design system and theme, states, interaction, responsive, accessibility, copy; screenshots when the app runs locally       |
+| `security-reviewer`      | Opus 5.6, high   | Access control, input validation, secrets, XSS, CSRF, SSRF, injection, path traversal, CI and dependency changes           |
+| `comment-reviewer`       | Opus 5.6, low    | Cold-read test on every comment in touched files; JSDoc on exports; slop comments                                          |
+| `test-coverage-reviewer` | Sonnet 5.6, high | Depth and meaningfulness of test coverage                                                                                  |
+| `change-reviewer`        | Opus 5.6, medium | Reads the whole change for what falls between lanes: incomplete fixes, unreleased resources, lost behavior                 |
+| `verifier`               | Opus 5.6, high   | Skeptical second pass that filters reviewer false positives                                                                |
+| `setup-auditor`          | Opus 5.6, medium | Blind audit of a freshly written deep-review profile: checks its facts against the repo (used by /orc-review init, update) |
+| `issue-auditor`          | Opus 5.6, high   | Cold read of drafted issues before /issues files them: what it would build, where it would have to guess, contradictions   |
 | `usages`                 | Haiku            | Maps where a diff's code is used (callers, importers, tests) once, so the review lanes don't each search for it            |
 | `fallow`                 | Haiku            | Codebase-intelligence audit on JS/TS repos: dead code, duplication, complexity, circular deps (self-skips when absent)     |
 | `lint`                   | Haiku            | Runs the repo's lint and format chain, reports raw results                                                                 |
 | `typecheck`              | Haiku            | Runs the repo's type checker                                                                                               |
 | `test`                   | Haiku            | Runs the repo's test suites                                                                                                |
-| `dependency-vetter`      | Opus 5.5, high   | Supply-chain security vet of a package version (fallow) before install or update                                           |
-| `skill-vetter`           | Opus 5.5, high   | Static security audit of untrusted skills and plugins before you install them                                              |
-| `orc-updater`            | Opus 5.5, high   | Applies an orc-pack release to an installed copy, converging it on the target kit (used by /update-orc)                    |
+| `dependency-vetter`      | Opus 5.6, high   | Supply-chain security vet of a package version (fallow) before install or update                                           |
+| `skill-vetter`           | Opus 5.6, high   | Static security audit of untrusted skills and plugins before you install them                                              |
+| `orc-updater`            | Opus 5.6, high   | Applies an orc-pack release to an installed copy, converging it on the target kit (used by /update-orc)                    |
 
 `/orc` itself dispatches only `fallow`, and only at the end of a run that removed or moved code; it sends wide code searches to the built-in Explore agent. The reviewers, the verifier, `usages`, and the gate runners (`lint`, `typecheck`, `test`) are `/orc-review`'s lanes. They are also useful on their own, for example during a manual code review. `issue-auditor` belongs to `/issues`, which dispatches it once per run before it files anything, and `/triage` dispatches it once over every issue its `/issues` rewrites produced.
 
@@ -268,7 +268,7 @@ The pack is written to be generic: orc and the agents discover your repo's stack
 ## Updating the pack
 
 - **Plugin install** — run `/plugin update orc-pack@orc-pack`, which picks up a new version once `plugin.json`'s version changes. To get releases without asking, turn on auto-update: in `/plugin`, open **Marketplaces**, select `orc-pack`, and choose **Enable auto-update**. Claude Code leaves it off for third-party marketplaces, and a marketplace can't turn it on for you.
-- **Copied-into-`.claude/` install** — run `/update-orc`. It reads your installed version, finds the latest GitHub release, fetches the pack at that tag, and dispatches an Opus 5.5 updater that converges your copy on the release. It works from **any** older version in one pass, so you don't step through releases one at a time; it reads every changelog entry in the gap plus the release's update notes as its map (falling back to the tag diff when notes are thin), preserves your repo-local edits, never touches a file under a name the pack doesn't use, and replaces an older unmarked file at a pack name (backing it up first). Coming from 1.x, it removes the skills, agents, and references that 2.0.0 dropped and adds `skills/do/`. It does not commit — review the changes, then commit and push them yourself.
+- **Copied-into-`.claude/` install** — run `/update-orc`. It reads your installed version, finds the latest GitHub release, fetches the pack at that tag, and dispatches an Opus 5.6 updater that converges your copy on the release. It works from **any** older version in one pass, so you don't step through releases one at a time; it reads every changelog entry in the gap plus the release's update notes as its map (falling back to the tag diff when notes are thin), preserves your repo-local edits, never touches a file under a name the pack doesn't use, and replaces an older unmarked file at a pack name (backing it up first). Coming from 1.x, it removes the skills, agents, and references that 2.0.0 dropped and adds `skills/do/`. It does not commit — review the changes, then commit and push them yourself.
 
 You don't have to watch for releases. `/orc` (and `/do`) and `/orc-review` check the latest GitHub release at most once a day, and when it's newer than your install, the report ends with one line naming the new version and the command for your install kind. The check never updates anything, and it stays silent when you're offline.
 
@@ -280,7 +280,7 @@ Every release's notes come from `CHANGELOG.md`, and the release guard refuses to
 
 Orc tracks each issue in a run as a **live task**, marking it in progress and completed as it goes, so a long list never drops an issue.
 
-Recent Claude Code versions (v2.1.233+) **turn the to-do / Task tools off by default on newer models** — including **Opus 4.8**, **Sonnet 5**, and Fable 5, and likely the models released since, such as Opus 5.5. The reasoning from the docs: these models track multi-step work internally, and the tool definitions take up context, so Claude Code omits them unless you opt in. Since orc runs on those newer models, you'll want to switch the tools back on.
+Recent Claude Code versions (v2.1.233+) **turn the to-do / Task tools off by default on newer models** — including **Opus 4.8**, **Sonnet 5**, and Fable 5, and likely the models released since, such as Opus 5.6. The reasoning from the docs: these models track multi-step work internally, and the tool definitions take up context, so Claude Code omits them unless you opt in. Since orc runs on those newer models, you'll want to switch the tools back on.
 
 **The fix — set one environment variable before launching Claude Code:**
 
@@ -342,7 +342,7 @@ Orc brings the worktree up to date with your shared or default branch, commits o
 
 ## Good to know
 
-- **Run it on Opus 5.5 (`claude-opus-5-5`).** `/orc` refuses to start on Opus 5 (`claude-opus-5`, the 5.0 release), which hallucinates, drifts off task, and reports problems that aren't there.
+- **Run it on Opus 5.6 (`claude-opus-5-6`).** `/orc` refuses to start on Opus 5 (`claude-opus-5`, the 5.0 release), which hallucinates, drifts off task, and reports problems that aren't there.
 - **You start it; it doesn't start itself.** `/orc`, `/do`, and `/fix` are user-invoked only, so Claude never runs them on its own.
 - **It pushes only when you say so, and only its own commits.** If the branch also holds another session's commits, it asks before pushing them. When the remote branch has moved, it rebases its own commits onto it and reruns the ready check first. It **never force-pushes, never merges a pull request, and opens one only when you say yes.** It commits to `main` only in a repo whose docs say to. Promoting a shared branch to your release branch stays your decision.
 - **It won't fake a pass.** It fixes the cause of a failing check and never weakens, skips, or deletes a test to get green. A failure it can't fix stops the run and comes back to you.
