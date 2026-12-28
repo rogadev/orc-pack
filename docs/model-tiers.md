@@ -104,13 +104,15 @@ Sources:
 
 Small changes and `quick` reviews skip the lane, because review cost on small changes was already a concern (#35). Move it to `high` only on a measured gain: compare the lane's raised and kept counts in the plan lines, and count the kept findings that no other lane raised.
 
-## Opus 5.6 and Sonnet 5.6: not moved yet
+## Opus 5.6 and Sonnet 5.6: agents not moved yet
 
-Released on 2026-12-21, at the same prices as the 5.5 models. The pack's pins stay on 5.5 for now, for three reasons:
+Released on 2026-12-21, at the same prices as the 5.5 models. The agents' pins stay on 5.5 for now, for three reasons:
 
 - **No review evidence yet.** Nothing here has compared the two on the pack's own lanes, and the last filter before a fix (`verifier`) and `security-reviewer` move only on evidence.
 - **They don't run everywhere.** Opus 5.6 needs 30-day data retention and, on Enterprise, an admin's approval, and both need Claude Code 2.1.354 or later. A pinned id that can't run breaks the lane for that user.
 - **A session on 5.6 works today.** `/orc` runs on the session's model, so nothing stops a user from building on Opus 5.6.
+
+**`/issues` and `/triage` moved to Opus 5.6 on 2026-12-28,** by the owner's decision and without a trial. The trial below measures review lanes, so it wouldn't have tested them. The access limits above now apply to both skills.
 
 **How to decide.** Run the trial below with 5.6 in place of Sonnet 5.5: the same branch reviewed twice, once as installed and once with every pinned `claude-opus-5-5` lane, the verifier included, on `claude-opus-5-6` at the same effort. Move the pins when 5.6 kept every real Blocker and Warning across five branches at no higher cost.
 

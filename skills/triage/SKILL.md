@@ -3,7 +3,7 @@ name: triage
 pack: orc-pack@2.11.0
 description: Audits every open issue on a repo's GitHub board against today's code, history, and direction rather than its labels or milestones, finding what is already done, obsolete after a pivot, duplicated, covered by closed work, or in need of a rewrite or split, and each issue's real priority. Then proposes milestones, a build order that `/orc next N` follows, and a backlog track for catch-up days; asks the owner every call only they can make; and applies what they approve, running `/issues` for rewrites and new issues. Use whenever the user says "/triage", "triage the board", "audit our issues", "clean up the backlog", "groom the backlog", "what should we build next", "prioritize the issues", "which issues are already done", "set up milestones", or "give me a build order". For one issue or one idea, use `/issues` instead.
 argument-hint: "(empty: the whole board) | new | backlog | <area, label, or milestone> | report-only"
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
@@ -30,7 +30,7 @@ Make every other call yourself and keep going until the run is done. Don't end a
 
 **Report only.** Run steps 1 to 5, write and post the report (the first paragraph of step 6), then stop and change nothing, when any of these holds: `report-only` is anywhere in the arguments; nobody can answer (the run's instructions say it's unattended, or you have no way to ask); or the snapshot shows permission `READ`. With `READ`, write the change plan for a maintainer to apply. When nobody can answer, stops 1 and 2 don't wait either: carry on, and flag the stale clone as a `[RISK]` and each unrecorded pivot as a `[DECISION]`.
 
-**Model.** This skill is written for Opus 5.5. The investigators' results can arrive in later turns, which run on the session's own model, so when you dispatch them, tell the user in one line to set the session to Opus with `/model` if it isn't already. When the run starts another way and you are Sonnet or Haiku, tell the user in one line to type `/triage` so the run moves to Opus 5.5, and stop.
+**Model.** This skill is written for Opus 5.6. The investigators' results can arrive in later turns, which run on the session's own model, so when you dispatch them, tell the user in one line to set the session to Opus with `/model` if it isn't already. When the run starts another way and you are Sonnet or Haiku, tell the user in one line to type `/triage` so the run moves to Opus 5.6, and stop.
 
 **After a compaction,** read this skill's `SKILL.md` again in full before you continue, because Claude Code carries over only its first part. Then read `$D`: the picture, the findings, and the report hold everything the run has settled, so keep them current.
 
