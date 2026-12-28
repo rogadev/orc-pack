@@ -18,6 +18,26 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 
 ---
 
+## [2.12.0] - 2026-12-28
+
+**Summary.** `/issues` checks the exact text it posts, asks before it touches a teammate's issue, and puts what the builder needs in the issue instead of in its report to you. `/orc` checks an issue's assumptions before it builds on them.
+
+**Changed areas.**
+
+- **Every final draft gets checked.** `/issues` had a fresh reader check its first drafts once, so a draft rewritten to fix what that reader found went out unchecked. Now every changed draft goes to a new reader, until a read leads to no change. A recheck reports only what would send the build wrong, so the checks come to an end, and after a fifth read that still leads to a change it asks you. `/triage` does the same for the issues it rewrites or files. The changes are in `skills/issues/SKILL.md` (**9. Check it twice**), `skills/triage/SKILL.md` (step 7), and `agents/issue-auditor.md`.
+- **A report with only what you need.** The **Flagged** section of an `/issues` report no longer lists assumptions or risks. Those go in the issue, under **Decisions and assumptions**, for whoever builds it. **Flagged** keeps open decisions, steps only you can take (the new `[YOUR STEP]` tag), and facts to know now, and is left out when it's empty. The change is in `skills/issues/SKILL.md` (**11. Report**).
+- **Order is a blocker, not a warning.** Anything that must land first, an open pull request included, is set as `Blocked by` on the issue, so `/orc next N` waits for it (`skills/issues/SKILL.md`, step 8).
+- **Assumptions are checked at build time.** `/orc` checks each assumption an issue records against the code before it builds on it (`skills/orc/SKILL.md`, **The issue is the contract**).
+- **No empty checkboxes in pull requests.** When `/orc` opens a pull request, every checkbox records something already done. A step for later, such as a check on the deployed site, is a plain bullet and also goes in the report to you (`skills/orc/references/branches.md`, **Pull requests**).
+- **Someone else's issue is never changed without you knowing.** When `/issues` finds that an issue a teammate wrote, or is working on, overlaps your request, it studies that issue, then tells you what it covers and how yours differs. It recommends one of: a separate issue, a comment, an edit, or a replacement that closes theirs. You choose. Naming the issue yourself ("put #12 into our format") still goes straight ahead. An unattended run only comments or files a separate issue. `/triage` names the author in each change it proposes to someone else's issue text or state. The changes are in `skills/issues/SKILL.md` (**Someone else's issue**, step 5) and `skills/triage/references/report.md`.
+- **A shorter `/issues`.** Repeated rules and padding are gone from its `SKILL.md`, with no instruction lost.
+
+**Update steps.** Refresh the pack's files as usual. Nothing else.
+
+**Breaking changes.** None that need a migration. Anything that reads the `[ASSUMED]` or `[RISK]` lines of an `/issues` report finds them in the issue instead. An `/issues` run can take longer, because changed drafts are read again.
+
+**Files to read.** `skills/issues/SKILL.md`, `skills/triage/SKILL.md`, `skills/orc/SKILL.md`, `skills/orc/references/branches.md`, `agents/issue-auditor.md`.
+
 ## [2.11.0] - 2026-12-28
 
 **Summary.** `/orc-review` gets a reviewer that reads the whole change, checks each finding against your board, and leaves orc-pack's own files out. `/fix` closes or updates the issues its fixes settle. `/orc` fits repos that merge each change through a pull request, and works beside other sessions. A project can keep a record of its finished reviews. The install check names every skill and agent it finds, not only the pack's. The longest prompts are shorter and say the same. Issues from `/issues` open with a summary you can take in at a glance. Every pinned skill and agent moves from the 5.5 models to Opus 5.6 and Sonnet 5.6. The review template moves to 9.

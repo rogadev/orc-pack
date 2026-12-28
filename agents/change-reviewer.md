@@ -1,6 +1,6 @@
 ---
 name: change-reviewer
-pack: orc-pack@2.11.0
+pack: orc-pack@2.12.0
 description: Whole-change reviewer. Reads a change from start to finish, with no area limits, for defects that show only when it is read as a whole - incomplete fixes, resources opened and never released, behavior the old code had and the new code lost, files that disagree with each other or their callers, and the same defect left in a sibling path. Use during code review of a change to logic or server code that several specialist reviewers split between them.
 model: claude-opus-5-6
 effort: medium

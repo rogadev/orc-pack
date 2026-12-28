@@ -29,6 +29,7 @@ After the push, offer one pull request per branch, in one question. Open them wh
 
 - Use the repo's pull request template when it has one, and pass the body with `--body-file`.
 - Open the body, or the template's summary section, with one bold sentence of 15 words or fewer on what changes for people, in plain words, then one short bullet each for **Why** and **What you'll notice**. Say only what is happening there, not what the change leaves out. The technical detail follows in full.
+- Every checkbox is ticked when the pull request opens, because nobody comes back to tick one later. A box records something done in this change. Write a step that comes later, such as a check on the deployed site, as a plain bullet, and put it in the report to the owner. In the repo's template, tick what is done and turn what isn't into plain text, unless the repo's docs or a workflow say something reads the empty box.
 - The body has `Closes #<n>` when every `Done when` line holds, else `Refs #<n>`.
 - A stacked branch's pull request targets the branch it was cut from (`--base <that branch>`), and its body says which pull request to merge first.
 

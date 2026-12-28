@@ -66,13 +66,13 @@ Record each file's word count (`wc -w`) and character count (`wc -m`), and estim
 
 ### 2. Inventory, rewrite, and verify each file
 
-Dispatch one `general-purpose` agent per file with `model: "opus"`, in parallel. Give each agent the file path, this skill's path (`.claude/skills/condense/SKILL.md`) for the rubric, and the paths of the shared files its content may duplicate (the standards files it reads, and the skill that dispatches it). Each agent:
+Dispatch one `general-purpose` agent per file with `model: "opus"` and `effort: "high"`, in parallel. Deciding whether a cut would change what the reader does is a judgment call, so don't lower either one. Give each agent the file path, this skill's path (`.claude/skills/condense/SKILL.md`) for the rubric, and the paths of the shared files its content may duplicate (the standards files it reads, and the skill that dispatches it). Each agent:
 
 1. **Inventories before editing.** Writes to the scratchpad a numbered list of every obligation in the file: each instruction, constraint with its strength word, threshold, exact string, output format, and stated reason.
 2. **Rewrites** the file in place under the rubric.
 3. **Reports** the inventory path, the cuts made by category, and anything it chose to keep despite looking cuttable.
 
-Then dispatch a separate `general-purpose` verifier with `model: "opus"` per file. It gets the inventory and the rewritten file, never the original text, so it judges the new text cold. For each obligation it answers **kept**, **weakened**, **ambiguous**, or **missing**, quoting the new line that carries it. It also flags any sentence in the new text whose meaning a cold reader could misread.
+Then dispatch a separate `general-purpose` verifier with `model: "opus"` and `effort: "high"` per file. It gets the inventory and the rewritten file, never the original text, so it judges the new text cold. For each obligation it answers **kept**, **weakened**, **ambiguous**, or **missing**, quoting the new line that carries it. It also flags any sentence in the new text whose meaning a cold reader could misread.
 
 For every obligation not marked **kept**, restore the original section or fix the wording, then re-verify that section. A file is done only when every obligation is kept.
 
