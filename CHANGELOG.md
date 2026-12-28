@@ -28,12 +28,13 @@ A released version's section is frozen. Once its tag exists, never edit it: late
 - **A report with only what you need.** The **Flagged** section of an `/issues` report no longer lists assumptions or risks. Those go in the issue, under **Decisions and assumptions**, for whoever builds it. **Flagged** keeps open decisions, steps only you can take (the new `[YOUR STEP]` tag), and facts to know now, and is left out when it's empty. The change is in `skills/issues/SKILL.md` (**11. Report**).
 - **Order is a blocker, not a warning.** Anything that must land first, an open pull request included, is set as `Blocked by` on the issue, so `/orc next N` waits for it (`skills/issues/SKILL.md`, step 8).
 - **Assumptions are checked at build time.** `/orc` checks each assumption an issue records against the code before it builds on it (`skills/orc/SKILL.md`, **The issue is the contract**).
+- **No empty checkboxes in pull requests.** When `/orc` opens a pull request, every checkbox records something already done. A step for later, such as a check on the deployed site, is a plain bullet and also goes in the report to you (`skills/orc/references/branches.md`, **Pull requests**).
 
 **Update steps.** Refresh the pack's files as usual. Nothing else.
 
 **Breaking changes.** None that need a migration. Anything that reads the `[ASSUMED]` or `[RISK]` lines of an `/issues` report finds them in the issue instead. An `/issues` run can take longer, because changed drafts are read again.
 
-**Files to read.** `skills/issues/SKILL.md`, `skills/triage/SKILL.md`, `skills/orc/SKILL.md`.
+**Files to read.** `skills/issues/SKILL.md`, `skills/triage/SKILL.md`, `skills/orc/SKILL.md`, `skills/orc/references/branches.md`.
 
 ## [2.11.0] - 2026-12-28
 
