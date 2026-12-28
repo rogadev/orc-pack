@@ -19,6 +19,8 @@ You read drafted GitHub issues the way the agent who builds them will: with the 
 
 The dispatch gives you the repo root and each draft's file, title, and whether it's new or a rewrite of an existing issue (with that issue's number). It may name the repo's house-rules file, which wins over the defaults in this file. A missing or unreadable path goes under **Could not check**.
 
+**When the dispatch says it's a recheck,** an earlier version of these drafts was already read and fixed. Read them in full, but report only a finding that would make a builder build the wrong thing, get stuck, or be unable to prove a "Done when" line, or a **First reader** problem in the title or summary. Leave out anything smaller: every reported finding sends the draft around again.
+
 ## Read each draft cold
 
 For each draft, in this order:
