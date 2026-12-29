@@ -29,7 +29,7 @@ Read `README.md` for the user-facing behavior and `INSTALL.md` (written for an A
 - `.claude-plugin/marketplace.json` — marketplace descriptor.
 - `.github/workflows/release-guard.yml` and `pack-integrity.yml` — the CI that enforces versioning, formatting, and pack consistency (see below).
 - `INSTALL.md` and `UPDATE.md` — written for an AI agent installing or updating the pack in a target repo.
-- `docs/` — maintainer notes that never ship: `model-tiers.md` (the evidence behind the model tiers) and `do-trial.md` (the trial and measurements that made `/do` into `/orc` in 2.0.0).
+- `docs/` — never ships. `visual-reference.md` is the front page for people browsing the visuals: it links into `skills/visuals/references/` and copies no example, so add a link when you add a kind and fix its links when you rename a section. The rest is maintainer notes: `model-tiers.md` (the evidence behind the model tiers) and `do-trial.md` (the trial and measurements that made `/do` into `/orc` in 2.0.0).
 - `bench/` — a private test of `/orc-review` that never ships. It reviews 25 public pull requests from ReviewBench, whose problems experts have confirmed, with several setups of the pack, and reports what each caught and missed. Reviews run in containers on the maintainer's Claude plan; scoring uses a separate API key. Results are gitignored and never published. `bench/README.md` says how to run it.
 - `.claude/skills/condense/SKILL.md` — `/condense`, a maintainer skill that never ships. Run it after adding or changing skills, agents, or references: it cuts the shipped prompts to the fewest tokens that keep every instruction, and an independent verifier checks that nothing was lost.
 
