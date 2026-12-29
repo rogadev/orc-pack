@@ -48,6 +48,9 @@ orc-pack/
 │   ├── triage/
 │   │   ├── SKILL.md        ← /triage, the whole-board audit
 │   │   └── references/     ← snapshot.mjs (the board snapshot), investigate.md (the investigator brief), report.md (the report template)
+│   ├── visuals/
+│   │   ├── SKILL.md        ← /visuals, which /issues and /orc also read
+│   │   └── references/     ← one file per area of diagrams, plus mermaid.md, terminal.md, pages.md, and view.mjs (the local viewer page)
 │   └── update-orc/
 │       ├── SKILL.md
 │       └── references/     ← check-install.mjs, the install check every install, update, and /orc-review init ends with
@@ -127,6 +130,8 @@ Copy each kit file to the destination below. The directory names — `.claude/sk
 | `skills/triage/references/` (all)     | `<root>/.claude/skills/triage/references/` (all)     |
 | `skills/update-orc/SKILL.md`          | `<root>/.claude/skills/update-orc/SKILL.md`          |
 | `skills/update-orc/references/` (all) | `<root>/.claude/skills/update-orc/references/` (all) |
+| `skills/visuals/SKILL.md`             | `<root>/.claude/skills/visuals/SKILL.md`             |
+| `skills/visuals/references/` (all)    | `<root>/.claude/skills/visuals/references/` (all)    |
 | `agents/<name>.md` (every file)       | `<root>/.claude/agents/<name>.md` (same name)        |
 
 **Copy nothing else.** `INSTALL.md`, `UPDATE.md`, `README.md`, `CHANGELOG.md`, `CLAUDE.md`, `LICENSE`, `docs/`, `bench/`, `.claude-plugin/`, and `.github/` are kit docs and kit CI, not runtime files. The kit's own `.claude/` holds this repo's `required-secrets.md` and `smoke-checklist.md`, which are repo-owned: never copy them over the target's. It also holds `skills/condense/`, a maintainer skill for this repo only: never copy it. `/update-orc` reads `CHANGELOG.md` from the fetched kit, not from the install.
@@ -149,7 +154,7 @@ Then, for every destination path, check whether a file already exists. **Never b
 
 - **No file there** → copy it in. Done.
 - **`pack: orc-pack@<version>` present** → an earlier install of this pack. Overwrite with the kit version, then re-apply any repo-specific edits made since (the repo's git history for that file shows them), and record each such file in provenance so Phase 5 passes it with `--allow`.
-- **No `pack:` marker, under the `references/` directory of a pack skill (`orc`, `orc-review`, `retro`, `shipcheck`, `triage`, or `update-orc`)** → pack-owned. The reference files carry no marker but belong to the pack whenever the skill's own `SKILL.md` carries one: overwrite them from the kit, re-apply any repo-local edits the repo's git history shows, and remove any the kit no longer ships. Never treat them as repo-owned.
+- **No `pack:` marker, under the `references/` directory of a pack skill (`orc`, `orc-review`, `retro`, `shipcheck`, `triage`, `update-orc`, or `visuals`)** → pack-owned. The reference files carry no marker but belong to the pack whenever the skill's own `SKILL.md` carries one: overwrite them from the kit, re-apply any repo-local edits the repo's git history shows, and remove any the kit no longer ships. Never treat them as repo-owned.
 - **No `pack:` marker at any other pack name** (a skill such as `do` or `tiedown`, or an agent such as `security-reviewer` or `verifier`) → the repo's own version of a pack file. Back it up where a reboot won't clear it: git history is enough for a committed file; otherwise copy it to `~/.claude/orc-pack-backups/<repo name>/<yyyy-mm-dd>/<its path>`. Read it for what is specific to this project (paths, stack and package rules, the trust boundary, conventions, known non-issues), install the kit's file, and put those facts where project knowledge lives: an old reviewer's facts go into the review profile (`/orc-review init` converts them; tell the user to run it), a specialist check becomes a repo lane under its own name, and anything else goes into `CLAUDE.md` after asking. Report each replacement and where its facts went. A personal skill of the same name in `~/.claude/skills/` is not a repo file and never a conflict.
 - **A skill is its whole directory, not just `SKILL.md`.** When replacing one, decide the fate of every file in the destination directory: remove support files the new version doesn't reference — they're orphans — and say so in the report.
 

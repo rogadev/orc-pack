@@ -225,6 +225,7 @@ Something the owner hasn't decided is never a spec line: it's a question now, or
 - **What:** the concrete situation, opening with a sentence or two that connect the summary to the code, then in full technical detail. No hedging.
 - **Why it matters:** the consequences, numbered by severity when there's more than one.
 - **Evidence:** `file:line`, real command output in fenced blocks, error IDs, Sentry links, commit SHAs. Show the thing; don't describe having seen it. For anything visual, describe it in text precise enough to stand in for a screenshot: the page or URL, viewport width and theme, the steps to reach the state, what appears (element, position, text, colour), and what should appear instead. Quote on-screen text and error messages exactly.
+- **Diagram or table,** only when the work crosses three or more parts, adds or changes a status, changes how tables relate, covers a screen's states, or orders an epic's children in more than a straight run, and a picture would settle what prose leaves to a guess. Follow the `visuals` skill (`<base>/../visuals/SKILL.md`, beside this skill's base directory) for whether to draw, which kind, and how. Put it in **What**, **Evidence**, or **Fix / approach**, never in or above the summary, and keep every fact the build depends on in the text too. Most issues need none.
 - **Fix / approach:** the shape of the change, the files involved, the constraints. When the answer isn't code, say so plainly.
 - **Edge cases:** each edge from the sweep that applies, with the behaviour required, one line each: "an empty list shows the empty state, not a spinner".
 - **Scope and non-goals:** what is explicitly _not_ part of this, with tempting adjacent work named. This keeps a two-line fix from becoming a refactor.
@@ -271,7 +272,7 @@ Comment instead, and leave the body alone, when the issue is in progress, becaus
 2. Every claim has evidence behind it?
 3. No pronoun or reference pointing at this conversation, and every answer the user gave is in the body as a decision?
 4. No "TBD", empty section, or placeholder waiting on the user? No sentence that leaves the builder a choice: "X or Y" with nobody named to choose, "as appropriate", "if needed", "and so on", "should probably"?
-5. Every aspect from step 6 that applies is in the body, and every call you made for the builder is recorded in "Decisions and assumptions"? Do all sections describe the same build, with none still saying the old thing after an edit?
+5. Every aspect from step 6 that applies is in the body, and every call you made for the builder is recorded in "Decisions and assumptions"? Do all sections, any diagram included, describe the same build, with none still saying the old thing after an edit?
 6. "Scope and non-goals" actually bounded, every integration marked real or mocked, every owner action named, and every "Done when" line something a test can assert?
 7. Title type-tagged and a specific claim? Title and summary plain enough for the stakeholder in **Two readers, always**? Read only those, once, at speed: is it clear what the issue is about? Is the summary in its format, within its word limits, and only about what is happening?
 8. Shape: one issue, or did a second issue or an epic get smuggled in? No non-epic issue Large or Huge?
