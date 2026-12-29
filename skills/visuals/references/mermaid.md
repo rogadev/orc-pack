@@ -4,10 +4,10 @@ You usually can't see the result before a person does, so stay close to the exam
 
 ## Which types to use
 
-GitHub, GitLab, and editors each ship their own Mermaid version, often an older one.
+GitHub, GitLab, and editors each ship their own Mermaid version, sometimes an older one.
 
-- **Safe on GitHub:** `flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`, `classDiagram`, `gantt`, `gitGraph`.
-- **Newer, so check the host first:** `quadrantChart`, `xychart-beta`, `kanban`, `packet-beta`, `architecture-beta`. In an issue or a comment, use a table instead.
+- **Safe everywhere:** `flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`, `classDiagram`, `gantt`, `gitGraph`.
+- **Newer:** `quadrantChart`, `xychart-beta`, `kanban`, `packet-beta`. GitHub draws them; anywhere else, check the host first or use a table.
 - **Avoid:** Mermaid's C4 syntax, which has no legend or layout control. Use `flowchart` with `subgraph`, as `architecture.md` does.
 
 ## Writing it

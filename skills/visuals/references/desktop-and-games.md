@@ -1,6 +1,6 @@
 # Desktop, games and mods
 
-Examples use one made-up product, a web app that books campsites. Copy an example's source, then replace every name with one from the real code.
+Copy an example's source, then replace every name with one from the real code.
 
 Desktop apps, games and mods still use the context, sequence, state and class views from the other reference files. The seven views here cover what web apps rarely have: several processes on one machine, a frame loop, and code you don't own calling yours.
 

@@ -242,6 +242,7 @@ Not doing: <what is out>
 
 ## Now / Next / Later
 | Now | Next | Later |
+| --- | ---- | ----- |
 
 ## Release 1
 Done when: <what a user can do from start to finish>
